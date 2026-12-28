@@ -12,6 +12,7 @@
   <a href="https://github.com/fskir/BetterTextEdit/releases/download/v1.0.0/BetterTextEdit-1.0.0-arm64.dmg">Download DMG</a> ·
   <a href="https://github.com/fskir/BetterTextEdit/releases/download/v1.0.0/BetterTextEdit-1.0.0-arm64.zip">Download ZIP</a> ·
   <a href="#install">Homebrew</a> ·
+  <a href="https://fskir.github.io/BetterTextEdit/">Website</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 

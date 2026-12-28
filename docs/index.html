@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BetterTextEdit — Markdown and plain text for Mac</title>
+<meta name="description" content="A free native macOS editor for Markdown and plain text. Switch views, edit multiple lines and open legacy Cyrillic files.">
+<meta property="og:image" content="https://fskir.github.io/BetterTextEdit/images/markdown.png">
+<link rel="icon" href="images/icon.png">
+<link rel="preload" href="fonts/golos.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script defer src="site.js"></script>
+</head>
+<body id="top">
+<header>
+<a class="brand" href="#top"><img src="images/icon.png" width="46" height="46" alt="">BetterTextEdit</a>
+<nav><button id="lang">RU</button><button id="theme" aria-label="Switch theme" data-label="Сменить тему">◐</button></nav>
+</header>
+<main>
+<section class="hero">
+<h1 data-ru="Один файл.">Write in Markdown.</h1>
+<p class="second" data-ru="Два вида Markdown.">See it as you type.</p>
+<p data-ru="Пиши на Mac и переключайся между исходным текстом и оформленной заметкой в одном окне.">A native Mac editor for plain text and Markdown. Switch between formatting and source in the same window.</p>
+<div class="links"><a class="primary" href="#install" data-ru="Скачать бесплатно ↓">Download free ↓</a><a href="https://github.com/fskir/BetterTextEdit" >GitHub ↗</a></div>
+<small>1.0.0 · macOS 26+ · Apple silicon</small>
+</section>
+<section class="demo" aria-label="Screenshots" data-label="Снимки экрана">
+<div class="tabs"><button aria-pressed="true" data-view="markdown">Markdown</button><button aria-pressed="false" data-view="source" data-ru="Исходник">Source</button><button aria-pressed="false" data-view="settings" data-ru="Настройки">Settings</button></div>
+<div class="stage">
+<a href="images/markdown.png"><img src="images/markdown.png" alt="Field notes in visual Markdown mode" data-alt="Заметка в визуальном режиме Markdown"></a>
+<a hidden href="images/source.png"><img src="images/source.png" alt="The same note with Markdown syntax and line numbers" data-alt="Та же заметка с разметкой и номерами строк"></a>
+<a hidden href="images/settings.png"><img src="images/settings.png" alt="General settings including language and tab width" data-alt="Выбор языка и ширины табуляции в настройках"></a>
+</div>
+<p aria-live="polite"></p>
+</section>
+<section>
+<h2 data-ru="Попробуй на своём тексте">Try it on your text</h2>
+<div class="row"><kbd>⌘ + Click</kbd><p data-ru="Поставь курсор в нескольких местах и редактируй их одновременно. Обычный щелчок вернёт один курсор.">Place cursors on several lines and edit them together. Click once without ⌘ to return to a single cursor.</p></div>
+<div class="row"><kbd>⌥ ↑ / ↓</kbd><p data-ru="Перемещай строки списка, не трогая буфер обмена. Чтобы сделать копию, нажми ⌘D.">Reorder a list without touching the clipboard. Press ⌘D to duplicate a line.</p></div>
+<div class="row"><kbd>⌘ ⇧ C</kbd><p data-ru="Узнай количество слов и символов в выделении и во всём документе. В визуальном режиме разметка не учитывается.">Count words and characters in a selection and the whole document. Visual mode counts only the text you see.</p></div>
+</section>
+<section>
+<h2 data-ru="А чем отличается от TextEdit?">How does it compare to TextEdit?</h2>
+<table>
+<thead><tr><th data-ru="Задача">Task</th><th>BetterTextEdit</th><th>TextEdit</th></tr></thead>
+<tbody>
+<tr><th data-ru="Обычный текст">Plain text</th><td>TXT</td><td>TXT</td></tr>
+<tr><th>Markdown</th><td data-ru="Исходник и визуальный режим">Source and visual editing</td><td data-ru="Как обычный текст">As plain text</td></tr>
+<tr><th data-ru="Правка строк">Line editing</th><td data-ru="Несколько курсоров, сортировка, удаление дублей">Multiple cursors, sorting and deduplication</td><td data-ru="Выделение и замена текста">Selection and replacement</td></tr>
+<tr><th data-ru="Форматирование">Formatting</th><td data-ru="Markdown и атрибуты файла">Markdown and file attributes</td><td data-ru="RTF, RTFD, таблицы и изображения">RTF, RTFD, tables and images</td></tr>
+<tr><th data-ru="Документы Word">Word documents</th><td data-ru="Нет">No</td><td data-ru="Открытие и правка">Open and edit</td></tr>
+</tbody></table>
+<p class="note"><a href="https://support.apple.com/guide/textedit/welcome/mac" data-ru="Руководство Apple по TextEdit ↗">Apple’s TextEdit guide ↗</a></p>
+</section>
+<section id="install">
+<h2 data-ru="Установить BetterTextEdit">Get BetterTextEdit</h2>
+<p data-ru="Для Mac с чипом Apple и macOS 26 или новее. Открой DMG и перетащи BetterTextEdit в «Программы».">For Apple silicon Macs running macOS 26 or later. Open the DMG and drag BetterTextEdit to Applications.</p>
+<p class="notice" data-ru="У приложения локальная подпись без нотарификации Apple. macOS может заблокировать запуск. В этом случае можно собрать приложение из исходников.">The app is ad hoc signed and has not been notarized by Apple. macOS may block it. You can build from source instead.</p>
+<div class="links"><a class="primary" href="https://github.com/fskir/BetterTextEdit/releases/download/v1.0.0/BetterTextEdit-1.0.0-arm64.dmg" data-ru="Скачать DMG ↓">Download DMG ↓</a><a href="https://github.com/fskir/BetterTextEdit/releases/download/v1.0.0/BetterTextEdit-1.0.0-arm64.zip">ZIP ↓</a><a href="https://github.com/fskir/BetterTextEdit#build-locally" data-ru="Собрать самому ↗">Build locally ↗</a></div>
+<details><summary data-ru="Как установить через Homebrew?">How do I install with Homebrew?</summary>
+<p data-ru="Добавь репозиторий и собери приложение локально.">Add the project tap and build locally.</p>
+<pre>brew tap fskir/bettertextedit https://github.com/fskir/BetterTextEdit.git
+brew install --formula fskir/bettertextedit/bettertextedit
+bettertextedit</pre>
+<p data-ru="Или после первой команды установи готовое приложение. Предупреждение macOS относится и к нему.">Or, after the first command, install the prebuilt app. The same macOS warning applies.</p>
+<pre>brew install --cask fskir/bettertextedit/bettertextedit</pre></details>
+<details><summary data-ru="Что делать, если кириллица не читается?">What if Cyrillic text looks garbled?</summary><p data-ru="Редактор распознаёт UTF-8, Windows-1251 и Mac Cyrillic. Если он ошибся, перед правкой выбери «Файл» → «Открыть в кодировке». При первом сохранении можно перейти на UTF-8.">The editor detects UTF-8, Windows-1251 and Mac Cyrillic. If it guesses wrong, use File → Reopen with Encoding before editing. You can switch to UTF-8 when saving.</p></details>
+<details><summary data-ru="Как сменить язык?">How do I change languages?</summary><p data-ru="При первом запуске редактор учитывает язык macOS. В настройках можно выбрать один из десяти языков и перезапустить приложение.">The editor follows macOS language preferences. Choose one of ten languages in Settings and restart the app.</p></details>
+</section>
+</main>
+<footer><span>© 2026 Kirill Grablin</span><a href="https://github.com/fskir/BetterTextEdit/blob/main/CHANGELOG.md" data-ru="История версий ↗">Changelog ↗</a><a href="https://github.com/fskir/BetterTextEdit/blob/main/LICENSING.md" data-ru="Лицензия ↗">License ↗</a><a href="#top" data-ru="Наверх ↑">Top ↑</a></footer>
+</body></html>
