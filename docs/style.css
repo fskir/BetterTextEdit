@@ -146,3 +146,23 @@ aside{margin:20px auto 68px}
 .status span{display:none}
 .files button{font-size:12px;padding:0 5px}
 }
+
+.life .row{grid-template-columns:31% 1fr;gap:12px}
+.life h3{margin:0;font-size:21px;font-weight:550;letter-spacing:-.04em}
+.memory h2{max-width:760px;text-wrap:balance}
+.memory>p{max-width:720px}
+.memory figure{margin:36px 0}
+.memory figcaption{font-size:16px;font-weight:550;margin-bottom:12px}
+.measure{display:grid;grid-template-columns:140px 1fr 100px;gap:18px;align-items:center;margin:10px 0;font-size:16px}
+.measure b{font-weight:550;font-variant-numeric:tabular-nums;text-align:right}
+.track{background:var(--soft);border-radius:1em}
+.track i{display:block;width:var(--size);background:var(--fg);height:14px;border-radius:inherit}
+.measure:last-child .track i{opacity:.42}
+.memory details{font-size:16px}
+.memory details a{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:680px){
+.life .row{grid-template-columns:1fr}
+.measure{grid-template-columns:1fr auto;gap:6px;margin-bottom:14px;font-size:15px}
+.track{grid-row:2;grid-column:1/-1}
+.track i{height:10px}
+}

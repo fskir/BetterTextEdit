@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BetterTextEdit — Markdown and plain text for Mac</title>
-<meta name="description" content="Try BetterTextEdit in your browser. Remove duplicates, clean up pasted text and preview Markdown before downloading the free Mac app.">
+<title>BetterTextEdit — A lightweight everyday text editor for Mac</title>
+<meta name="description" content="A free, lightweight Mac editor for everyday notes, lists and drafts. Try cleaning up a list in your browser, then download BetterTextEdit for macOS.">
 <meta property="og:image" content="https://fskir.github.io/BetterTextEdit/images/markdown.png">
 <link rel="icon" href="images/icon.png">
 <link rel="preload" href="fonts/golos.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,8 +19,8 @@
 </header>
 <main>
 <section class="hero">
-<h1 data-ru="А если попробовать до установки?">Try it before you install.</h1>
-<p data-ru="BetterTextEdit — бесплатный редактор текста и Markdown для Mac. Попробуй на нашем списке или вставь свой текст.">BetterTextEdit is a free text and Markdown editor for Mac. Edit the packing list or paste your own text.</p>
+<h1 data-ru="Блокнот на каждый день">Your everyday Mac notepad</h1>
+<p data-ru="Лёгкий редактор для Mac, где удобно и записать мысль, и поправить сто строк за раз. Попробуй на списке для поездки.">A lightweight editor for jotting down an idea or fixing a hundred lines at once. Try it on this packing list.</p>
 <noscript><a href="#install">Download BetterTextEdit ↓</a></noscript>
 </section>
 <section class="trial" hidden aria-label="Interactive editor" data-label="Интерактивный редактор">
@@ -54,12 +54,35 @@
 <small data-ru="Мини-версия в браузере. Текст никуда не отправляется. Сохрани его до перезагрузки страницы.">Browser demo. Your text stays on this device. Save it before reloading.</small>
 </section>
 <aside>
-<a class="primary" href="#install" data-ru="Скачать для Mac ↓">Get it for Mac ↓</a>
+<a class="primary" href="#install" data-ru="Скачать бесплатно ↓">Get it free for Mac ↓</a>
 <small>1.0.0 · macOS 26+ · Apple silicon</small>
 </aside>
+<section class="life">
+<h2 data-ru="Мелочи, на которые уходит время">Little edits that add up</h2>
+<div class="row"><h3 data-ru="Поймать мысль">Catch an idea</h3><p data-ru="Открой вкладку и сразу пиши. Включи название по первой строке, чтобы потом найти «Идеи для отпуска» среди десятка черновиков.">Open a tab and start typing. Turn on first-line titles so you can find “Trip ideas” among a dozen drafts.</p></div>
+<div class="row"><h3 data-ru="Собрать список">Make a list</h3><p data-ru="Скопируй покупки из переписки. Удали повторы, расставь строки по алфавиту или перемести нужное наверх клавишами ⌥↑ и ⌥↓.">Paste a shopping list from a group chat. Remove duplicates, sort alphabetically or move the essentials to the top with ⌥↑ and ⌥↓.</p></div>
+<div class="row"><h3 data-ru="Поправить сразу">Fix it in one go</h3><p data-ru="Нужно добавить один и тот же префикс к нескольким адресам? Расставь курсоры с ⌘ и набери его один раз. Обычный щелчок вернёт один курсор.">Need the same prefix on several addresses? Hold ⌘ and click to place cursors, then type once. A plain click takes you back to one cursor.</p></div>
+<div class="row"><h3 data-ru="Уложиться в лимит">Fit a word limit</h3><p data-ru="Выдели абзац и нажми ⌘⇧C. Увидишь число слов и символов в нём и во всём черновике, в том числе без пробелов.">Select a paragraph and press ⌘⇧C. Check words and characters, with or without spaces, in the selection and the entire draft.</p></div>
+</section>
+<section class="memory">
+<h2 data-ru="Десять вкладок. Один лист перед глазами.">Ten tabs. One page in front of you.</h2>
+<p data-ru="Оставь открытыми список покупок, планы на выходные и черновик письма. Когда ты открываешь несколько файлов вместе, BetterTextEdit загружает текст каждого, а поле ввода для фоновой вкладки создаёт только при переходе к ней.">Leave your shopping list, weekend plans and a half-written letter open. When you open several files together, BetterTextEdit reads them all but waits until you select a background tab to build its editing view.</p>
+<figure>
+<figcaption data-ru="Память при открытии 10 TXT-файлов вместе">Memory footprint with 10 TXT files opened together</figcaption>
+<div class="measure">BetterTextEdit<span class="track"><i style="--size:55.24%"></i></span><b data-ru="52,45 МиБ">52.45 MiB</b></div>
+<div class="measure">TextEdit<span class="track"><i style="--size:100%"></i></span><b data-ru="94,95 МиБ">94.95 MiB</b></div>
+</figure>
+<p data-ru="При таком запуске BetterTextEdit занял примерно на 45% меньше памяти по метрике macOS physical footprint.">In this test, macOS attributed about 45% less physical memory to BetterTextEdit.</p>
+<details><summary data-ru="Как измеряли и что с одним файлом?">How did we test? What about one file?</summary>
+<p data-ru="На одном Mac с Apple M3, 16 ГиБ памяти и macOS 27.0.1 мы по очереди запускали BetterTextEdit 1.0.0 (сборка 49) и TextEdit 1.21 с текущими настройками. Каждый редактор открывал одни и те же TXT-файлы по 200 строк с латиницей и кириллицей. До замера вкладки не переключали.">We alternated fresh launches of BetterTextEdit 1.0.0 (Build 49) and TextEdit 1.21 on one Apple M3 Mac with 16 GiB of memory running macOS 27.0.1. Both used their existing settings and opened the same TXT files, each with 200 lines of Latin and Cyrillic text. We did not switch tabs before measuring.</p>
+<p data-ru="На графике — медиана трёх замеров physical footprint через 5 секунд после запуска. С одним файлом получили 33,81 МиБ у BetterTextEdit и 46,14 МиБ у TextEdit, причём у TextEdit разброс составил от 32,95 до 46,34 МиБ.">The chart shows median physical footprint five seconds after launch across three runs. With one file, medians were 33.81 MiB for BetterTextEdit and 46.14 MiB for TextEdit. TextEdit varied from 32.95 to 46.34 MiB.</p>
+<p data-ru="Другая метрика, объём резидентной памяти (RSS), включает общие страницы. С одним файлом RSS был выше у BetterTextEdit (116,83 против 84,67 МиБ). Скорость запуска и ввода в этом сравнении не измеряли.">Resident size (RSS) includes shared pages. With one file, BetterTextEdit had higher median RSS (116.83 vs. 84.67 MiB). This comparison did not measure launch or typing speed.</p>
+<a href="memory.csv" download data-ru="Все 12 замеров в CSV ↓">Download all 12 measurements ↓</a>
+</details>
+</section>
 <section class="demo" aria-label="Screenshots" data-label="Снимки экрана">
-<h2 data-ru="А вот так — на Mac">Inside the Mac app</h2>
-<p class="intro" data-ru="В приложении можно править заметку прямо с оформлением. Нажми ⌘⇧M, чтобы увидеть исходный текст того же файла.">On your Mac, edit the formatted note directly. Press ⌘⇧M to see the source of the same file.</p>
+<h2 data-ru="Всё на своём месте">Right at home on your Mac</h2>
+<p class="intro" data-ru="Знакомое окно macOS, вкладки и чистый лист. Для короткой записи хватит обычного текста. Для длинной добавь заголовки и списки в Markdown.">A familiar Mac window, tabs and a blank page. Start in plain text. When a note grows into an outline, add headings and lists with Markdown.</p>
 <div class="tabs"><button aria-pressed="true" data-view="markdown">Markdown</button><button aria-pressed="false" data-view="source" data-ru="Исходник">Source</button><button aria-pressed="false" data-view="settings" data-ru="Настройки">Settings</button></div>
 <div class="stage">
 <a href="images/markdown.png"><img src="images/markdown.png" alt="Field notes in visual Markdown mode" data-alt="Заметка в визуальном режиме Markdown"></a>
@@ -69,13 +92,8 @@
 <p aria-live="polite"></p>
 </section>
 <section>
-<h2 data-ru="Когда одной правки мало">Make several edits at once</h2>
-<div class="row"><kbd>⌘ + Click</kbd><p data-ru="Поставь курсор в нескольких местах и редактируй их одновременно. Обычный щелчок вернёт один курсор.">Place cursors on several lines and edit them together. Click once without ⌘ to return to a single cursor.</p></div>
-<div class="row"><kbd>⌥ ↑ / ↓</kbd><p data-ru="Перемещай строки списка, не трогая буфер обмена. Чтобы сделать копию, нажми ⌘D.">Reorder a list without touching the clipboard. Press ⌘D to duplicate a line.</p></div>
-<div class="row"><kbd>⌘ ⇧ C</kbd><p data-ru="Узнай количество слов и символов в выделении и во всём документе. В визуальном режиме разметка не учитывается.">Count words and characters in a selection and the whole document. Visual mode counts only the text you see.</p></div>
-</section>
-<section>
 <h2 data-ru="А чем отличается от TextEdit?">How does it compare to TextEdit?</h2>
+<p data-ru="Для заметок, списков и черновиков в TXT и Markdown мы сделали BetterTextEdit. Когда нужны картинки в тексте, таблицы или документы Word, удобнее открыть TextEdit.">We built BetterTextEdit for notes, lists and drafts in TXT and Markdown. For embedded pictures, tables or Word documents, TextEdit is a better fit.</p>
 <table>
 <thead><tr><th data-ru="Задача">Task</th><th>BetterTextEdit</th><th>TextEdit</th></tr></thead>
 <tbody>
@@ -88,7 +106,7 @@
 <p class="note"><a href="https://support.apple.com/guide/textedit/welcome/mac" data-ru="Руководство Apple по TextEdit ↗">Apple’s TextEdit guide ↗</a></p>
 </section>
 <section id="install">
-<h2 data-ru="Установить BetterTextEdit">Get BetterTextEdit</h2>
+<h2 data-ru="Бесплатно для Mac">Free for Mac</h2>
 <p data-ru="Для Mac с чипом Apple и macOS 26 или новее. Открой DMG и перетащи BetterTextEdit в «Программы».">For Apple silicon Macs running macOS 26 or later. Open the DMG and drag BetterTextEdit to Applications.</p>
 <p class="notice" data-ru="У приложения локальная подпись без нотарификации Apple. macOS может заблокировать запуск. В этом случае можно собрать приложение из исходников.">The app is ad hoc signed and has not been notarized by Apple. macOS may block it. You can build from source instead.</p>
 <div class="links"><a class="primary" href="https://github.com/fskir/BetterTextEdit/releases/download/v1.0.0/BetterTextEdit-1.0.0-arm64.dmg" data-ru="Скачать DMG ↓">Download DMG ↓</a><a href="https://github.com/fskir/BetterTextEdit/releases/download/v1.0.0/BetterTextEdit-1.0.0-arm64.zip">ZIP ↓</a><a href="https://github.com/fskir/BetterTextEdit#build-locally" data-ru="Собрать самому ↗">Build locally ↗</a></div>
