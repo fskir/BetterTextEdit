@@ -98,6 +98,16 @@ AppKit and TextKit 2 handle windows and editing. Rust handles Markdown parsing a
 
 Run the optional performance suite with `python3 scripts/perf_check.py build/BetterTextEdit.app` in a dedicated desktop session. It drives the UI and requires Accessibility access.
 
+## The story behind BetterTextEdit
+
+One day I saw TextEdit using 3 GB of memory on my Mac. I wondered how much memory a small native editor would need for the way I work.
+
+I started building CoolTextEdit with Rust and AppKit. I wanted to keep the familiar feel of TextEdit and spend less time switching apps to clean up a list or edit Markdown. One of the biggest memory improvements came from a simple observation about tabs. When I open ten files, I only need to see one of them right away.
+
+By Build 49, CoolTextEdit had become BetterTextEdit 1.0.0, its first public release.
+
+[Follow the project from the first prototype to 1.0.0 →](CHANGELOG.md)
+
 ## License and acknowledgements
 
 Created by Kirill Grablin with assistance from ChatGPT and Codex.
