@@ -1,0 +1,206 @@
+en|ru|es|fr|de|it|pt-BR|zh-Hans|ja|ko
+Language|Язык|Idioma|Langue|Sprache|Lingua|Idioma|语言|言語|언어
+System Default|Как в системе|Idioma del sistema|Langue du système|Systemsprache|Lingua di sistema|Idioma do sistema|跟随系统|システム設定に従う|시스템 기본값
+Language changes take effect after relaunch.|Язык изменится после перезапуска приложения.|El idioma cambiará al reiniciar la aplicación.|La langue changera au prochain lancement.|Die Sprache ändert sich beim nächsten App-Start.|La lingua cambierà al riavvio dell’app.|O idioma mudará ao reiniciar o app.|重新启动应用后语言设置生效。|アプリの再起動後に言語が変わります。|앱을 다시 열면 언어가 변경됩니다.
+Settings|Настройки|Ajustes|Réglages|Einstellungen|Impostazioni|Ajustes|设置|設定|설정
+General|Основные|General|Général|Allgemein|Generali|Geral|通用|一般|일반
+Restore cursor and scroll position|Запоминать положение курсора и прокрутки|Restaurar el cursor y el desplazamiento|Restaurer le curseur et le défilement|Cursor- und Scrollposition wiederherstellen|Ripristina cursore e scorrimento|Restaurar posição do cursor e rolagem|恢复光标和滚动位置|カーソルとスクロール位置を復元|커서 및 스크롤 위치 복원
+Use the first line as the tab name|Использовать первую строку как имя вкладки|Usar la primera línea como nombre de pestaña|Nommer l’onglet d’après la première ligne|Erste Zeile als Tabnamen verwenden|Usa la prima riga come nome del pannello|Usar a primeira linha como nome da aba|将首行用作标签页名称|最初の行をタブ名にする|첫 줄을 탭 이름으로 사용
+Editor|Редактор|Editor|Éditeur|Editor|Editor|Editor|编辑器|エディタ|편집기
+Appearance|Оформление|Aspecto|Apparence|Erscheinungsbild|Aspetto|Aparência|外观|外観|모양
+System|Системное|Sistema|Système|System|Sistema|Sistema|系统|システム|시스템
+Light|Светлое|Claro|Clair|Hell|Chiaro|Claro|浅色|ライト|라이트
+Dark|Тёмное|Oscuro|Sombre|Dunkel|Scuro|Escuro|深色|ダーク|다크
+Tab width|Ширина табуляции|Ancho de tabulación|Tabulation|Tabulatorbreite|Tabulazione|Tabulação|制表符宽度|タブ幅|탭 너비
+2 spaces|2 пробела|2 espacios|2 espaces|2 Leerz.|2 spazi|2 espaços|2 个空格|2 文字|2칸
+4 spaces|4 пробела|4 espacios|4 espaces|4 Leerz.|4 spazi|4 espaços|4 个空格|4 文字|4칸
+8 spaces|8 пробелов|8 espacios|8 espaces|8 Leerz.|8 spazi|8 espaços|8 个空格|8 文字|8칸
+Wrap Lines|Переносить строки|Ajustar líneas|Retour automatique à la ligne|Zeilenumbruch|A capo automatico|Quebra de linha|自动换行|行を折り返す|자동 줄바꿈
+New Documents|Новые документы|Documentos nuevos|Nouveaux documents|Neue Dokumente|Nuovi documenti|Novos documentos|新建文稿|新規書類|새 문서
+Default Metadata|Метаданные по умолчанию|Metadatos por omisión|Métadonnées par défaut|Standardmetadaten|Metadati predefiniti|Metadados padrão|默认元数据|デフォルトのメタデータ|기본 메타데이터
+Edit Defaults…|Изменить…|Editar valores…|Modifier…|Bearbeiten…|Modifica…|Editar padrões…|编辑默认值…|デフォルトを編集…|기본값 편집…
+Existing documents keep their own metadata.|Метаданные существующих документов не изменятся.|Los documentos existentes conservan sus metadatos.|Les documents existants conservent leurs métadonnées.|Vorhandene Dokumente behalten ihre Metadaten.|I documenti esistenti conservano i propri metadati.|Documentos existentes mantêm seus metadados.|现有文稿保留原有元数据。|既存の書類のメタデータは変更されません。|기존 문서의 메타데이터는 유지됩니다.
+%lu of 20 fields set|Заполнено полей — %lu из 20|%lu de 20 campos definidos|%lu champs sur 20 remplis|%lu von 20 Feldern belegt|%lu campi su 20 compilati|%lu de 20 campos definidos|已填写 %lu 个字段，共 20 个|%lu / 20 項目を設定済み|%lu / 20개 필드 설정됨
+No default values|Значения не заданы|Sin valores por omisión|Aucune valeur par défaut|Keine Standardwerte|Nessun valore predefinito|Sem valores padrão|未设置默认值|未設定|기본값 없음
+About BetterTextEdit|О программе BetterTextEdit|Acerca de BetterTextEdit|À propos de BetterTextEdit|Über BetterTextEdit|Informazioni su BetterTextEdit|Sobre o BetterTextEdit|关于 BetterTextEdit|BetterTextEditについて|BetterTextEdit에 관하여
+Services|Службы|Servicios|Services|Dienste|Servizi|Serviços|服务|サービス|서비스
+Hide BetterTextEdit|Скрыть BetterTextEdit|Ocultar BetterTextEdit|Masquer BetterTextEdit|BetterTextEdit ausblenden|Nascondi BetterTextEdit|Ocultar BetterTextEdit|隐藏 BetterTextEdit|BetterTextEditを非表示|BetterTextEdit 가리기
+Hide Others|Скрыть остальные|Ocultar el resto|Masquer les autres|Andere ausblenden|Nascondi altre|Ocultar Outros|隐藏其他|ほかを非表示|기타 가리기
+Show All|Показать все|Mostrar todo|Tout afficher|Alle einblenden|Mostra tutte|Mostrar Tudo|全部显示|すべてを表示|모두 보기
+Quit BetterTextEdit|Завершить BetterTextEdit|Salir de BetterTextEdit|Quitter BetterTextEdit|BetterTextEdit beenden|Esci da BetterTextEdit|Encerrar BetterTextEdit|退出 BetterTextEdit|BetterTextEditを終了|BetterTextEdit 종료
+File|Файл|Archivo|Fichier|Ablage|File|Arquivo|文件|ファイル|파일
+New|Создать|Nuevo|Nouveau|Neu|Nuovo|Novo|新建|新規|신규
+New Markdown Document|Новый документ Markdown|Nuevo documento Markdown|Nouveau document Markdown|Neues Markdown-Dokument|Nuovo documento Markdown|Novo documento Markdown|新建 Markdown 文稿|新規Markdown書類|새 Markdown 문서
+New Tab|Новая вкладка|Nueva pestaña|Nouvel onglet|Neuer Tab|Nuovo pannello|Nova Aba|新建标签页|新規タブ|새 탭
+Save…|Сохранить…|Guardar…|Enregistrer…|Sichern…|Salva…|Salvar…|存储…|保存…|저장…
+Duplicate|Дублировать|Duplicar|Dupliquer|Duplizieren|Duplica|Duplicar|复制副本|複製|복제
+Save As…|Сохранить как…|Guardar como…|Enregistrer sous…|Sichern unter…|Salva con nome…|Salvar Como…|存储为…|別名で保存…|다른 이름으로 저장…
+Save to iCloud Drive…|Сохранить в iCloud Drive…|Guardar en iCloud Drive…|Enregistrer sur iCloud Drive…|In iCloud Drive sichern…|Salva su iCloud Drive…|Salvar no iCloud Drive…|存储到 iCloud 云盘…|iCloud Driveに保存…|iCloud Drive에 저장…
+Open…|Открыть…|Abrir…|Ouvrir…|Öffnen…|Apri…|Abrir…|打开…|開く…|열기…
+Reopen with Encoding|Открыть в кодировке|Reabrir con codificación|Rouvrir avec l’encodage|Mit Codierung erneut öffnen|Riapri con codifica|Reabrir com Codificação|以指定编码重新打开|エンコーディングを指定して開き直す|인코딩으로 다시 열기
+Automatic|Автоматически|Automática|Automatique|Automatisch|Automatica|Automática|自动|自動|자동
+Other Encodings|Другие кодировки|Otras codificaciones|Autres encodages|Andere Codierungen|Altre codifiche|Outras Codificações|其他编码|その他のエンコーディング|기타 인코딩
+Loading…|Загрузка…|Cargando…|Chargement…|Laden…|Caricamento…|Carregando…|正在载入…|読み込み中…|로드 중…
+Close|Закрыть|Cerrar|Fermer|Schließen|Chiudi|Fechar|关闭|閉じる|닫기
+Rename…|Переименовать…|Renombrar…|Renommer…|Umbenennen…|Rinomina…|Renomear…|重新命名…|名称変更…|이름 변경…
+Move To…|Переместить в…|Trasladar a…|Déplacer vers…|Bewegen nach…|Sposta in…|Mover para…|移到…|移動…|다음으로 이동…
+Metadata…|Метаданные…|Metadatos…|Métadonnées…|Metadaten…|Metadati…|Metadados…|元数据…|メタデータ…|메타데이터…
+Revert To Saved…|Вернуть сохранённую версию…|Volver a la versión guardada…|Revenir à la version enregistrée…|Gesicherte Version wiederherstellen…|Ripristina versione salvata…|Reverter para Versão Salva…|恢复到已存储版本…|保存済みの状態に戻す…|저장된 버전으로 복귀…
+Page Setup…|Параметры страницы…|Ajustar página…|Format d’impression…|Papierformat…|Formato di stampa…|Configurar Página…|页面设置…|ページ設定…|페이지 설정…
+Print…|Напечатать…|Imprimir…|Imprimer…|Drucken…|Stampa…|Imprimir…|打印…|プリント…|프린트…
+Pin Tab|Закрепить вкладку|Fijar pestaña|Épingler l’onglet|Tab anheften|Fissa pannello|Fixar Aba|固定标签页|タブを固定|탭 고정
+Unpin Tab|Открепить вкладку|Soltar pestaña|Désépingler l’onglet|Tab lösen|Sblocca pannello|Desafixar Aba|取消固定标签页|タブの固定を解除|탭 고정 해제
+Pinned|Закреплено|Fijada|Épinglé|Angeheftet|Fissato|Fixada|已固定|固定済み|고정됨
+Show in Finder|Показать в Finder|Mostrar en Finder|Afficher dans le Finder|Im Finder zeigen|Mostra nel Finder|Mostrar no Finder|在访达中显示|Finderに表示|Finder에서 보기
+Edit|Правка|Edición|Édition|Bearbeiten|Modifica|Editar|编辑|編集|편집
+Undo|Отменить|Deshacer|Annuler|Widerrufen|Annulla|Desfazer|撤销|取り消す|실행 취소
+Redo|Повторить|Rehacer|Rétablir|Wiederholen|Ripristina|Refazer|重做|やり直す|실행 복귀
+Cut|Вырезать|Cortar|Couper|Ausschneiden|Taglia|Recortar|剪切|カット|오려두기
+Copy|Скопировать|Copiar|Copier|Kopieren|Copia|Copiar|拷贝|コピー|복사하기
+Duplicate Line|Дублировать строку|Duplicar línea|Dupliquer la ligne|Zeile duplizieren|Duplica riga|Duplicar Linha|复制当前行|行を複製|줄 복제
+Duplicate Selection|Дублировать выделение|Duplicar selección|Dupliquer la sélection|Auswahl duplizieren|Duplica selezione|Duplicar Seleção|复制所选内容|選択範囲を複製|선택 영역 복제
+Paste|Вставить|Pegar|Coller|Einsetzen|Incolla|Colar|粘贴|ペースト|붙여넣기
+Paste as Markdown|Вставить как Markdown|Pegar como Markdown|Coller en Markdown|Als Markdown einsetzen|Incolla come Markdown|Colar como Markdown|粘贴为 Markdown|Markdownとしてペースト|Markdown으로 붙여넣기
+Delete|Удалить|Eliminar|Supprimer|Löschen|Elimina|Apagar|删除|削除|삭제
+Select All|Выбрать всё|Seleccionar todo|Tout sélectionner|Alles auswählen|Seleziona tutto|Selecionar Tudo|全选|すべてを選択|모두 선택
+Move Line Up|Переместить строку вверх|Subir línea|Monter la ligne|Zeile nach oben|Sposta riga su|Mover Linha para Cima|上移一行|行を上に移動|줄 위로 이동
+Move Line Down|Переместить строку вниз|Bajar línea|Descendre la ligne|Zeile nach unten|Sposta riga giù|Mover Linha para Baixo|下移一行|行を下に移動|줄 아래로 이동
+Continue Lists Automatically|Автоматически продолжать списки|Continuar listas automáticamente|Continuer les listes automatiquement|Listen automatisch fortsetzen|Continua gli elenchi automaticamente|Continuar Listas Automaticamente|自动续写列表|リストを自動継続|목록 자동 계속
+Word Count|Статистика текста|Recuento de palabras|Nombre de mots|Wörter zählen|Conteggio parole|Contagem de Palavras|字数统计|文字カウント|단어 수
+Find|Найти|Buscar|Rechercher|Suchen|Trova|Buscar|查找|検索|찾기
+Find and Replace…|Найти и заменить…|Buscar y reemplazar…|Rechercher et remplacer…|Suchen und Ersetzen…|Trova e sostituisci…|Buscar e Substituir…|查找和替换…|検索と置換…|찾기 및 대치…
+Use Selection for Find|Использовать выделение для поиска|Buscar la selección|Rechercher la sélection|Auswahl für Suche übernehmen|Usa selezione per cercare|Usar Seleção na Busca|使用所选内容查找|選択部分を検索に使用|선택 영역으로 찾기
+Jump to Selection|Перейти к выделению|Ir a la selección|Aller à la sélection|Zur Auswahl springen|Vai alla selezione|Ir para Seleção|跳到所选内容|選択部分に移動|선택 영역으로 이동
+Go to Line|Перейти к строке|Ir a la línea|Aller à la ligne|Gehe zu Zeile|Vai alla riga|Ir para Linha|前往行|指定行へ移動|줄로 이동
+Line number|Номер строки|Número de línea|Numéro de ligne|Zeilennummer|Numero di riga|Número da linha|行号|行番号|줄 번호
+Go|Перейти|Ir|Aller|Gehe zu|Vai|Ir|前往|移動|이동
+Spelling and Grammar|Правописание и грамматика|Ortografía y gramática|Orthographe et grammaire|Rechtschreibung und Grammatik|Ortografia e grammatica|Ortografia e Gramática|拼写和语法|スペルと文法|맞춤법 및 문법
+Show Spelling and Grammar|Показать правописание и грамматику|Mostrar ortografía y gramática|Afficher l’orthographe et la grammaire|Rechtschreibung und Grammatik einblenden|Mostra ortografia e grammatica|Mostrar Ortografia e Gramática|显示拼写和语法|スペルと文法を表示|맞춤법 및 문법 보기
+Check Document Now|Проверить документ|Comprobar documento ahora|Vérifier le document|Dokument jetzt prüfen|Controlla documento ora|Verificar Documento Agora|立即检查文稿|今すぐ書類をチェック|지금 문서 검사
+Check Spelling While Typing|Проверять правописание при вводе|Comprobar ortografía al escribir|Vérifier l’orthographe lors de la frappe|Rechtschreibung bei der Eingabe prüfen|Controlla ortografia mentre scrivo|Verificar Ortografia ao Digitar|键入时检查拼写|入力中にスペルチェック|입력하는 동안 맞춤법 검사
+Substitutions|Подстановки|Sustituciones|Substitutions|Ersetzungen|Sostituzioni|Substituições|替换|自動置換|대치
+Smart Quotes|Смарт-кавычки|Comillas tipográficas|Guillemets intelligents|Typografische Anführungszeichen|Virgolette smart|Aspas Inteligentes|智能引号|スマート引用符|스마트 인용 부호
+Smart Dashes|Смарт-тире|Guiones inteligentes|Tirets intelligents|Intelligente Bindestriche|Trattini smart|Travessões Inteligentes|智能破折号|スマートダッシュ|스마트 대시
+Text Replacement|Замена текста|Sustitución de texto|Remplacement de texte|Textersetzung|Sostituzione testo|Substituição de Texto|文本替换|テキスト置換|텍스트 대치
+Start Dictation|Начать диктовку|Iniciar dictado|Démarrer la dictée|Diktat starten|Avvia dettatura|Iniciar Ditado|开始听写|音声入力を開始|받아쓰기 시작
+Emoji & Symbols|Эмодзи и символы|Emojis y símbolos|Emoji et symboles|Emoji und Symbole|Emoji e simboli|Emojis e Símbolos|表情与符号|絵文字と記号|이모티콘 및 기호
+Tools|Инструменты|Herramientas|Outils|Werkzeuge|Strumenti|Ferramentas|工具|ツール|도구
+Change Case|Изменить регистр|Cambiar mayúsculas y minúsculas|Modifier la casse|Groß-/Kleinschreibung|Maiuscole e minuscole|Alterar Maiúsculas e Minúsculas|转换大小写|大文字と小文字の変換|대소문자 변환
+Uppercase|ПРОПИСНЫЕ|MAYÚSCULAS|MAJUSCULES|GROSSBUCHSTABEN|MAIUSCOLE|MAIÚSCULAS|大写|大文字|대문자
+Lowercase|строчные|minúsculas|minuscules|Kleinbuchstaben|minuscole|minúsculas|小写|小文字|소문자
+Sentence case|Как в предложении|Tipo oración|Casse de phrase|Satzanfänge groß|Inizio frase maiuscolo|Início de frase|句首大写|文頭を大文字に|문장의 첫 글자만 대문자
+Title Case|Каждое Слово С Прописной|Iniciales En Mayúsculas|Initiales En Majuscules|Wortanfänge groß|Iniziali Maiuscole|Iniciais Maiúsculas|每个单词首字母大写|単語の先頭を大文字に|각 단어의 첫 글자를 대문자
+Invert Case|Инвертировать регистр|Invertir mayúsculas y minúsculas|Inverser la casse|Groß- und Kleinschreibung tauschen|Inverti maiuscole e minuscole|Inverter Maiúsculas e Minúsculas|反转大小写|大文字と小文字を入れ替える|대소문자 전환
+Remove Duplicate Lines|Удалить повторяющиеся строки|Eliminar líneas duplicadas|Supprimer les lignes en double|Doppelte Zeilen entfernen|Rimuovi righe duplicate|Remover Linhas Duplicadas|移除重复行|重複行を削除|중복 줄 제거
+Sort Lines|Сортировать строки|Ordenar líneas|Trier les lignes|Zeilen sortieren|Ordina righe|Ordenar Linhas|行排序|行を並べ替える|줄 정렬
+Alphabetical ↑|По алфавиту ↑|Alfabético ↑|Alphabétique ↑|Alphabetisch ↑|Alfabetico ↑|Alfabética ↑|按字母 ↑|文字順 ↑|가나다순 ↑
+Numeric ↑|По числам ↑|Numérico ↑|Numérique ↑|Numerisch ↑|Numerico ↑|Numérica ↑|按数字 ↑|数値順 ↑|숫자순 ↑
+Smart Clean|Умная очистка|Limpieza inteligente|Nettoyage intelligent|Intelligente Bereinigung|Pulizia intelligente|Limpeza Inteligente|智能清理|スマートクリーン|스마트 정리
+Clean selected text|Очистить выделенный текст|Limpiar la selección|Nettoyer la sélection|Auswahl bereinigen|Pulisci selezione|Limpar seleção|清理所选文本|選択したテキストを整理|선택한 텍스트 정리
+Clean entire document|Очистить весь документ|Limpiar todo el documento|Nettoyer tout le document|Gesamtes Dokument bereinigen|Pulisci tutto il documento|Limpar todo o documento|清理整个文稿|書類全体を整理|전체 문서 정리
+Clean|Очистить|Limpiar|Nettoyer|Bereinigen|Pulisci|Limpar|清理|整理|정리
+Normalize unusual spaces|Заменить нестандартные пробелы|Normalizar espacios especiales|Normaliser les espaces spéciales|Sonderleerzeichen normalisieren|Normalizza spazi speciali|Normalizar espaços especiais|规范特殊空格|特殊な空白を標準化|특수 공백 표준화
+Remove zero-width spaces and BOM|Удалить пробелы нулевой ширины и BOM|Eliminar espacios de ancho cero y BOM|Supprimer les espaces sans chasse et le BOM|Leerzeichen ohne Breite und BOM entfernen|Rimuovi spazi a larghezza zero e BOM|Remover espaços de largura zero e BOM|移除零宽空格和 BOM|ゼロ幅スペースとBOMを削除|폭 없는 공백 및 BOM 제거
+Collapse repeated spaces|Заменить несколько пробелов одним|Reducir espacios repetidos|Réduire les espaces multiples|Mehrfache Leerzeichen reduzieren|Riduci spazi ripetuti|Reduzir espaços repetidos|合并连续空格|連続するスペースをまとめる|연속 공백 줄이기
+Trim trailing whitespace|Удалить пробелы в конце строк|Eliminar espacios finales|Supprimer les espaces en fin de ligne|Leerraum am Zeilenende entfernen|Rimuovi spazi a fine riga|Remover espaços finais|移除行尾空白|行末の空白を削除|줄 끝 공백 제거
+Keep at most one blank line|Оставить не более одной пустой строки|Conservar solo una línea en blanco|Garder une seule ligne vide à la suite|Maximal eine Leerzeile beibehalten|Mantieni al massimo una riga vuota|Manter no máximo uma linha em branco|最多保留一个空行|空行を最大1行にする|빈 줄을 한 줄만 유지
+Format|Формат|Formato|Format|Format|Formato|Formato|格式|フォーマット|포맷
+Markdown WYSIWYG|Визуальный режим Markdown|Edición visual de Markdown|Édition visuelle Markdown|Visueller Markdown-Modus|Modifica visiva Markdown|Edição Visual de Markdown|Markdown 所见即所得|Markdownビジュアル編集|Markdown 시각 편집
+Bold|Полужирный|Negrita|Gras|Fett|Grassetto|Negrito|粗体|太字|볼드체
+Italic|Курсив|Cursiva|Italique|Kursiv|Corsivo|Itálico|斜体|斜体|이탤릭체
+Inline Code|Встроенный код|Código en línea|Code en ligne|Inline-Code|Codice in linea|Código em Linha|行内代码|インラインコード|인라인 코드
+Strikethrough|Зачёркнутый|Tachado|Barré|Durchgestrichen|Barrato|Tachado|删除线|取り消し線|취소선
+Heading|Заголовок|Encabezado|Titre|Überschrift|Intestazione|Cabeçalho|标题|見出し|제목
+Quote|Цитата|Cita|Citation|Zitat|Citazione|Citação|引用|引用|인용
+List|Список|Lista|Liste|Liste|Elenco|Lista|列表|リスト|목록
+Superscript|Надстрочный|Superíndice|Exposant|Hochgestellt|Apice|Sobrescrito|上标|上付き|위 첨자
+Subscript|Подстрочный|Subíndice|Indice|Tiefgestellt|Pedice|Subscrito|下标|下付き|아래 첨자
+Align Left|По левому краю|Alinear a la izquierda|Aligner à gauche|Linksbündig|Allinea a sinistra|Alinhar à Esquerda|左对齐|左揃え|왼쪽 정렬
+Center|По центру|Centrar|Centrer|Zentriert|Centra|Centralizar|居中|中央揃え|가운데 정렬
+Align Right|По правому краю|Alinear a la derecha|Aligner à droite|Rechtsbündig|Allinea a destra|Alinhar à Direita|右对齐|右揃え|오른쪽 정렬
+Justify|По ширине|Justificar|Justifier|Blocksatz|Giustifica|Justificar|两端对齐|両端揃え|양쪽 정렬
+View|Вид|Visualización|Présentation|Darstellung|Vista|Visualizar|显示|表示|보기
+Show Line Numbers|Показывать номера строк|Mostrar números de línea|Afficher les numéros de ligne|Zeilennummern einblenden|Mostra numeri di riga|Mostrar Números de Linha|显示行号|行番号を表示|줄 번호 보기
+Auto-Scroll Horizontally|Автопрокрутка по горизонтали|Desplazamiento horizontal automático|Défilement horizontal automatique|Automatisch horizontal scrollen|Scorrimento orizzontale automatico|Rolagem Horizontal Automática|自动水平滚动|水平方向に自動スクロール|자동 가로 스크롤
+Actual Size|Фактический размер|Tamaño real|Taille réelle|Originalgröße|Dimensioni reali|Tamanho Real|实际大小|実際のサイズ|실제 크기
+Zoom In|Увеличить|Ampliar|Zoom avant|Vergrößern|Ingrandisci|Ampliar|放大|拡大|확대
+Zoom Out|Уменьшить|Reducir|Zoom arrière|Verkleinern|Riduci|Reduzir|缩小|縮小|축소
+Enter Full Screen|Перейти в полноэкранный режим|Activar pantalla completa|Activer le mode plein écran|Vollbildmodus starten|Attiva schermo intero|Entrar em Tela Cheia|进入全屏幕|フルスクリーンにする|전체 화면 시작
+Window|Окно|Ventana|Fenêtre|Fenster|Finestra|Janela|窗口|ウインドウ|윈도우
+Minimize|Свернуть|Minimizar|Placer dans le Dock|Im Dock ablegen|Contrai|Minimizar|最小化|しまう|최소화
+Zoom|Изменить масштаб|Zoom|Réduire/agrandir|Zoomen|Ridimensiona|Zoom|缩放|拡大／縮小|확대/축소
+Show Next Tab|Следующая вкладка|Mostrar pestaña siguiente|Afficher l’onglet suivant|Nächsten Tab anzeigen|Mostra pannello successivo|Mostrar Próxima Aba|显示下一个标签页|次のタブを表示|다음 탭 보기
+Show Previous Tab|Предыдущая вкладка|Mostrar pestaña anterior|Afficher l’onglet précédent|Vorherigen Tab anzeigen|Mostra pannello precedente|Mostrar Aba Anterior|显示上一个标签页|前のタブを表示|이전 탭 보기
+Move Tab to New Window|Переместить вкладку в новое окно|Trasladar pestaña a otra ventana|Placer l’onglet dans une nouvelle fenêtre|Tab in neues Fenster bewegen|Sposta pannello in una nuova finestra|Mover Aba para Nova Janela|将标签页移到新窗口|タブを新規ウインドウに移動|탭을 새 윈도우로 이동
+Merge All Windows|Объединить все окна|Fusionar todas las ventanas|Fusionner toutes les fenêtres|Alle Fenster zusammenführen|Unisci tutte le finestre|Combinar Todas as Janelas|合并所有窗口|すべてのウインドウを結合|모든 윈도우 병합
+Bring All to Front|Все окна на передний план|Traer todo al frente|Tout ramener au premier plan|Alle nach vorne bringen|Porta tutto in primo piano|Trazer Tudo para Frente|前置全部窗口|すべてを手前に移動|모두 앞으로 가져오기
+Help|Справка|Ayuda|Aide|Hilfe|Aiuto|Ajuda|帮助|ヘルプ|도움말
+BetterTextEdit Help|Справка BetterTextEdit|Ayuda de BetterTextEdit|Aide BetterTextEdit|BetterTextEdit-Hilfe|Aiuto BetterTextEdit|Ajuda do BetterTextEdit|BetterTextEdit 帮助|BetterTextEditヘルプ|BetterTextEdit 도움말
+Words|Слова|Palabras|Mots|Wörter|Parole|Palavras|词数|単語数|단어
+Characters|Символы|Caracteres|Caractères|Zeichen|Caratteri|Caracteres|字符数|文字数|문자
+Characters excluding spaces|Символы без пробелов|Caracteres sin espacios|Caractères sans espaces|Zeichen ohne Leerzeichen|Caratteri senza spazi|Caracteres sem espaços|字符数（不含空格）|文字数（空白を除く）|공백 제외 문자
+%@ of %@|%@ из %@|%@ de %@|%@ sur %@|%@ von %@|%@ di %@|%@ de %@|%@ / %@|%@ / %@|%@ / %@
+Done|Готово|Aceptar|Terminé|Fertig|Fine|OK|完成|完了|완료
+Cancel|Отменить|Cancelar|Annuler|Abbrechen|Annulla|Cancelar|取消|キャンセル|취소
+Apply|Применить|Aplicar|Appliquer|Anwenden|Applica|Aplicar|应用|適用|적용
+Clear Fields|Очистить поля|Vaciar campos|Effacer les champs|Felder leeren|Svuota campi|Limpar Campos|清空字段|項目をクリア|필드 지우기
+Location|Где|Ubicación|Emplacement|Ort|Posizione|Local|位置|場所|위치
+Not saved yet|Ещё не сохранён|Sin guardar|Non enregistré|Noch nicht gesichert|Non salvato|Ainda não salvo|尚未存储|未保存|저장되지 않음
+Size on disk|Размер на диске|Tamaño en disco|Taille sur disque|Größe auf Volume|Spazio su disco|Tamanho em disco|磁盘大小|ディスク上のサイズ|디스크 크기
+Created|Создан|Creado|Création|Erstellt|Creato|Criado|创建日期|作成日時|생성일
+Modified|Изменён|Modificado|Modification|Geändert|Modificato|Modificado|修改日期|変更日時|수정일
+Finder tags|Теги Finder|Etiquetas Finder|Tags du Finder|Finder-Tags|Tag del Finder|Etiquetas do Finder|访达标签|Finderタグ|Finder 태그
+Encoding|Кодировка|Codificación|Encodage|Codierung|Codifica|Codificação|编码|エンコーディング|인코딩
+Current text|Текущий текст|Texto actual|Texte actuel|Aktueller Text|Testo attuale|Texto atual|当前文本|現在のテキスト|현재 텍스트
+%lu words   ·   %lu paragraphs|Слов — %lu   ·   Абзацев — %lu|%lu palabras · %lu párrafos|%lu mots · %lu paragraphes|%lu Wörter · %lu Absätze|%lu parole · %lu paragrafi|%lu palavras · %lu parágrafos|%lu 个词 · %lu 段|%lu 単語 · %lu 段落|단어 %lu개 · 문단 %lu개
+Description|Описание|Descripción|Description|Beschreibung|Descrizione|Descrição|描述|説明|설명
+Title|Название|Título|Titre|Titel|Titolo|Título|标题|タイトル|제목
+Subject|Тема|Asunto|Sujet|Betreff|Oggetto|Assunto|主题|件名|주제
+Keywords|Ключевые слова|Palabras clave|Mots-clés|Schlagwörter|Parole chiave|Palavras-chave|关键词|キーワード|키워드
+Category|Категория|Categoría|Catégorie|Kategorie|Categoria|Categoria|类别|カテゴリ|카테고리
+Source URL|Адрес источника|URL de origen|URL source|Quell-URL|URL di origine|URL de origem|来源网址|参照元URL|원본 URL
+Authorship|Авторство|Autoría|Auteurs|Urheberschaft|Autori|Autoria|作者信息|著者情報|저자 정보
+Author|Автор|Autor|Auteur|Autor|Autore|Autor|作者|著者|저자
+Coauthors|Соавторы|Coautores|Coauteurs|Mitautoren|Coautori|Coautores|共同作者|共著者|공동 저자
+Organization|Организация|Organización|Organisation|Organisation|Organizzazione|Organização|组织|組織|조직
+Contact|Контакты|Contacto|Contact|Kontakt|Contatto|Contato|联系方式|連絡先|연락처
+Copyright|Авторские права|Derechos de autor|Droits d’auteur|Urheberrecht|Diritti d’autore|Direitos autorais|版权|著作権|저작권
+License|Лицензия|Licencia|Licence|Lizenz|Licenza|Licença|许可|ライセンス|라이선스
+Workflow|Рабочий процесс|Flujo de trabajo|Suivi|Arbeitsablauf|Flusso di lavoro|Fluxo de trabalho|工作流程|ワークフロー|작업 흐름
+Project|Проект|Proyecto|Projet|Projekt|Progetto|Projeto|项目|プロジェクト|프로젝트
+Status|Статус|Estado|État|Status|Stato|Status|状态|状況|상태
+Version|Версия|Versión|Version|Version|Versione|Versão|版本|バージョン|버전
+Owner|Владелец|Propietario|Propriétaire|Eigentümer|Proprietario|Proprietário|所有者|所有者|소유자
+Priority|Приоритет|Prioridad|Priorité|Priorität|Priorità|Prioridade|优先级|優先度|우선순위
+Due date|Срок|Fecha límite|Échéance|Fällig am|Scadenza|Prazo|截止日期|期限|기한
+Comment|Комментарий|Comentario|Commentaire|Kommentar|Commento|Comentário|备注|コメント|주석
+File Info|Сведения о файле|Datos del archivo|Infos du fichier|Dateiinfos|Info file|Dados do Arquivo|文件信息|ファイル情報|파일 정보
+Separate with commas|Через запятую|Separar con comas|Séparer par des virgules|Mit Kommas trennen|Separa con virgole|Separar por vírgulas|用逗号分隔|カンマで区切る|쉼표로 구분
+Draft, in review, final…|Черновик, на проверке, готово…|Borrador, en revisión, final…|Brouillon, en révision, final…|Entwurf, in Prüfung, fertig…|Bozza, in revisione, finale…|Rascunho, em revisão, final…|草稿、审核中、定稿…|下書き、確認中、完成…|초안, 검토 중, 최종…
+YYYY-MM-DD|ГГГГ-ММ-ДД|AAAA-MM-DD|AAAA-MM-JJ|JJJJ-MM-TT|AAAA-MM-GG|AAAA-MM-DD|年-月-日|年-月-日|연도-월-일
+Plain Text|Обычный текст|Texto sin formato|Texte brut|Reiner Text|Testo semplice|Texto Simples|纯文本|標準テキスト|일반 텍스트
+Close “%@” and quit?|Закрыть «%@» и выйти?|¿Cerrar «%@» y salir?|Fermer « %@ » et quitter ?|„%@“ schließen und beenden?|Chiudere “%@” e uscire?|Fechar “%@” e sair?|关闭“%@”并退出？|「%@」を閉じて終了しますか？|‘%@’을(를) 닫고 종료할까요?
+Do you want to keep “%@”?|Сохранить «%@»?|¿Quieres guardar «%@»?|Enregistrer « %@ » ?|„%@“ sichern?|Vuoi salvare “%@”?|Deseja salvar “%@”?|要存储“%@”吗？|「%@」を保存しますか？|‘%@’을(를) 저장할까요?
+Discard edits. The saved file stays on disk.|Несохранённые изменения будут потеряны. Файл останется на диске.|Se perderán los cambios. El archivo guardado se conservará.|Les modifications seront perdues. Le fichier enregistré sera conservé.|Änderungen werden verworfen. Die gesicherte Datei bleibt erhalten.|Le modifiche andranno perse. Il file salvato verrà conservato.|As alterações serão descartadas. O arquivo salvo será mantido.|未保存的更改将丢失。已存储的文件会保留。|変更は破棄されます。保存済みのファイルは残ります。|저장하지 않은 변경 사항은 사라집니다. 저장된 파일은 유지됩니다.
+Deleting this unsaved document will discard its contents.|При удалении несохранённого документа его содержимое будет потеряно.|Si eliminas este documento sin guardar, perderás su contenido.|La suppression de ce document non enregistré effacera son contenu.|Beim Löschen geht der Inhalt dieses ungesicherten Dokuments verloren.|Eliminando il documento non salvato perderai il contenuto.|Ao apagar este documento não salvo, você perderá o conteúdo.|删除未存储的文稿将丢失其内容。|未保存の書類を削除すると内容が失われます。|저장하지 않은 문서를 삭제하면 내용이 사라집니다.
+How should “%@” be saved?|Как сохранить «%@»?|¿Cómo guardar «%@»?|Comment enregistrer « %@ » ?|Wie soll „%@“ gesichert werden?|Come salvare “%@”?|Como salvar “%@”?|如何存储“%@”？|「%@」をどの形式で保存しますか？|‘%@’을(를) 어떻게 저장할까요?
+Current encoding: %@. UTF-8 is recommended unless an older device needs the original encoding.|Текущая кодировка — %@. Рекомендуем UTF-8, если старому устройству не нужна исходная кодировка.|Codificación actual: %@. Usa UTF-8 salvo que un dispositivo antiguo requiera la original.|Encodage actuel : %@. UTF-8 est recommandé sauf si un ancien appareil exige l’original.|Aktuelle Codierung: %@. UTF-8 wird empfohlen, sofern kein älteres Gerät das Original benötigt.|Codifica attuale: %@. Usa UTF-8 salvo se un vecchio dispositivo richiede la codifica originale.|Codificação atual: %@. Use UTF-8, a menos que um dispositivo antigo exija a original.|当前编码为 %@。除非旧设备需要原编码，否则建议使用 UTF-8。|現在の形式は%@です。古い機器で元の形式が必要な場合を除き、UTF-8を推奨します。|현재 인코딩은 %@입니다. 구형 기기에 원본 인코딩이 필요하지 않으면 UTF-8을 권장합니다.
+%@ cannot represent all the characters in this document. Save as UTF-8 to keep them.|Кодировка %@ не поддерживает все символы документа. Сохраните в UTF-8, чтобы не потерять их.|%@ no admite todos los caracteres. Guarda en UTF-8 para conservarlos.|%@ ne prend pas en charge tous les caractères. Enregistrez en UTF-8 pour les conserver.|%@ unterstützt nicht alle Zeichen. Sichern Sie als UTF-8, um alle Zeichen zu erhalten.|%@ non supporta tutti i caratteri. Salva in UTF-8 per conservarli.|%@ não suporta todos os caracteres. Salve em UTF-8 para mantê-los.|%@ 不支持所有字符。请存储为 UTF-8 以保留所有字符。|%@では一部の文字を表現できません。UTF-8で保存してください。|%@에서는 일부 문자가 손실됩니다. UTF-8로 저장하세요.
+Save as UTF-8|Сохранить в UTF-8|Guardar en UTF-8|Enregistrer en UTF-8|Als UTF-8 sichern|Salva in UTF-8|Salvar em UTF-8|存储为 UTF-8|UTF-8で保存|UTF-8로 저장
+Keep %@|Оставить %@|Conservar %@|Conserver %@|%@ beibehalten|Mantieni %@|Manter %@|保留 %@|%@を維持|%@ 유지
+The file could not be decoded without losing text.|Не удалось прочитать файл без потери текста.|No se pudo leer el archivo sin perder texto.|Impossible de lire le fichier sans perdre de texte.|Datei kann nicht ohne Textverlust gelesen werden.|Impossibile leggere il file senza perdere testo.|Não foi possível ler o arquivo sem perder texto.|无法无损解码文件。|テキストを失わずにファイルを読み込めません。|텍스트 손실 없이 파일을 읽을 수 없습니다.
+Some characters cannot be saved in %@.|Некоторые символы нельзя сохранить в кодировке %@.|Algunos caracteres no se pueden guardar en %@.|Certains caractères ne peuvent pas être enregistrés en %@.|Einige Zeichen lassen sich nicht in %@ sichern.|Alcuni caratteri non possono essere salvati in %@.|Alguns caracteres não podem ser salvos em %@.|部分字符无法以 %@ 存储。|%@では一部の文字を保存できません。|일부 문자는 %@로 저장할 수 없습니다.
+Choose File > Save and select UTF-8 to keep every character.|Выберите «Файл» → «Сохранить» и укажите UTF-8.|Elige Archivo > Guardar y selecciona UTF-8.|Choisissez Fichier > Enregistrer et sélectionnez UTF-8.|Wählen Sie Ablage > Sichern und UTF-8.|Scegli File > Salva e seleziona UTF-8.|Escolha Arquivo > Salvar e selecione UTF-8.|选取“文件”>“存储”，然后选择 UTF-8。|「ファイル」＞「保存」でUTF-8を選択してください。|파일 > 저장에서 UTF-8을 선택하세요.
+Cannot save metadata. Clear it or choose a volume supporting extended attributes.|Не удалось сохранить метаданные. Очистите их или выберите диск с поддержкой расширенных атрибутов.|No se pueden guardar los metadatos. Bórralos o usa un disco con atributos extendidos.|Enregistrement des métadonnées impossible. Effacez-les ou choisissez un disque compatible avec les attributs étendus.|Metadaten können nicht gesichert werden. Löschen Sie sie oder wählen Sie ein Volume mit erweiterten Attributen.|Impossibile salvare i metadati. Cancellali o usa un disco con attributi estesi.|Não foi possível salvar metadados. Limpe-os ou use um disco com atributos estendidos.|无法存储元数据。请清除元数据或选用支持扩展属性的磁盘。|メタデータを保存できません。消去するか、拡張属性対応のディスクを選んでください。|메타데이터를 저장할 수 없습니다. 지우거나 확장 속성을 지원하는 디스크를 선택하세요.
+Cannot save alignment. Reset it or choose a volume supporting extended attributes.|Не удалось сохранить выравнивание. Сбросьте его или выберите диск с поддержкой расширенных атрибутов.|No se puede guardar la alineación. Restablécela o usa un disco con atributos extendidos.|Impossible d’enregistrer l’alignement. Réinitialisez-le ou utilisez un disque compatible avec les attributs étendus.|Ausrichtung kann nicht gesichert werden. Setzen Sie sie zurück oder wählen Sie ein Volume mit erweiterten Attributen.|Impossibile salvare l’allineamento. Reimpostalo o usa un disco con attributi estesi.|Não foi possível salvar o alinhamento. Redefina-o ou use um disco com atributos estendidos.|无法存储对齐方式。请重置或选用支持扩展属性的磁盘。|配置を保存できません。リセットするか、拡張属性対応のディスクを選んでください。|정렬을 저장할 수 없습니다. 초기화하거나 확장 속성을 지원하는 디스크를 선택하세요.
+Text saved, but old formatting could not be removed.|Текст сохранён, но удалить старое оформление не удалось.|Texto guardado, pero no se pudo quitar el formato anterior.|Texte enregistré, mais l’ancien formatage n’a pas pu être effacé.|Text gesichert, alte Formatierung konnte nicht entfernt werden.|Testo salvato, ma non è stato possibile rimuovere la formattazione precedente.|Texto salvo, mas a formatação antiga não pôde ser removida.|文本已存储，但未能移除旧格式。|テキストを保存しましたが、以前の書式を削除できませんでした。|텍스트는 저장했지만 이전 서식을 제거하지 못했습니다.
+Text saved, but old metadata could not be removed.|Текст сохранён, но удалить прежние метаданные не удалось.|Texto guardado, pero no se pudieron quitar los metadatos anteriores.|Texte enregistré, mais les anciennes métadonnées subsistent.|Text gesichert, alte Metadaten konnten nicht entfernt werden.|Testo salvato, ma i metadati precedenti non sono stati rimossi.|Texto salvo, mas os metadados antigos não foram removidos.|文本已存储，但未能移除旧元数据。|テキストを保存しましたが、以前のメタデータを削除できませんでした。|텍스트는 저장했지만 이전 메타데이터를 제거하지 못했습니다.
+Edit Metadata|Изменить метаданные|Editar metadatos|Modifier les métadonnées|Metadaten bearbeiten|Modifica metadati|Editar Metadados|编辑元数据|メタデータを編集|메타데이터 편집
+iCloud Drive is unavailable|iCloud Drive недоступен|iCloud Drive no disponible|iCloud Drive est indisponible|iCloud Drive ist nicht verfügbar|iCloud Drive non disponibile|iCloud Drive indisponível|iCloud 云盘不可用|iCloud Driveを利用できません|iCloud Drive를 사용할 수 없습니다
+Enable iCloud Drive in System Settings to save and synchronize documents there.|Включите iCloud Drive в Системных настройках для сохранения и синхронизации документов.|Activa iCloud Drive en Ajustes del Sistema para guardar y sincronizar documentos.|Activez iCloud Drive dans Réglages Système pour enregistrer et synchroniser vos documents.|Aktivieren Sie iCloud Drive in den Systemeinstellungen zum Sichern und Synchronisieren.|Attiva iCloud Drive in Impostazioni di Sistema per salvare e sincronizzare i documenti.|Ative o iCloud Drive nos Ajustes do Sistema para salvar e sincronizar documentos.|请在“系统设置”中启用 iCloud 云盘以存储并同步文稿。|システム設定でiCloud Driveを有効にして書類を保存・同期してください。|시스템 설정에서 iCloud Drive를 켜서 문서를 저장하고 동기화하세요.
+Apply to clear all editable fields. Cancel keeps the previous values.|Нажмите «Применить», чтобы очистить поля, или «Отменить», чтобы вернуть значения.|Aplica para vaciar los campos o cancela para conservarlos.|Appliquez pour effacer les champs ou annulez pour conserver les valeurs.|Anwenden leert die Felder. Abbrechen behält die bisherigen Werte bei.|Applica per svuotare i campi o annulla per conservare i valori.|Aplique para limpar os campos ou cancele para manter os valores.|点按“应用”清空字段，或点按“取消”保留原值。|「適用」で全項目を消去し、「キャンセル」で元の値を維持します。|적용하면 필드가 지워지고 취소하면 이전 값이 유지됩니다.
+Metadata exceeds 64 KB. Shorten the entries before applying.|Метаданные превышают 64 КБ. Сократите записи.|Los metadatos superan los 64 KB. Acorta las entradas.|Les métadonnées dépassent 64 Ko. Raccourcissez les entrées.|Metadaten über 64 KB. Bitte Einträge kürzen.|I metadati superano 64 KB. Abbrevia le voci.|Os metadados excedem 64 KB. Reduza os valores.|元数据超过 64 KB。请缩短内容。|メタデータが64 KBを超えています。短くしてください。|메타데이터가 64KB를 초과합니다. 내용을 줄이세요.
+Saved with the document as extended attributes. Some services may strip them.|Хранятся в расширенных атрибутах файла. Некоторые сервисы их удаляют.|Se guardan como atributos extendidos. Algunos servicios pueden eliminarlos.|Attributs étendus du fichier. Certains services peuvent les supprimer.|Als erweiterte Attribute gesichert. Einige Dienste können sie entfernen.|Salvati come attributi estesi. Alcuni servizi potrebbero rimuoverli.|Salvos como atributos estendidos. Alguns serviços podem removê-los.|作为扩展属性存储。某些服务可能移除这些属性。|拡張属性として保存されます。一部のサービスでは削除される場合があります。|확장 속성으로 저장됩니다. 일부 서비스에서 제거될 수 있습니다.
+Only new documents inherit these fields. Existing files stay unchanged.|Поля добавляются только в новые документы. Существующие файлы не изменятся.|Solo se aplican a documentos nuevos. Los archivos existentes no cambian.|Seuls les nouveaux documents héritent de ces champs.|Nur neue Dokumente übernehmen diese Felder. Bestehende bleiben unverändert.|Solo i nuovi documenti ereditano questi campi. I file esistenti non cambiano.|Apenas novos documentos herdam os campos. Os demais não mudam.|仅新文稿继承这些字段。现有文件保持不变。|新規書類のみに適用されます。既存のファイルは変更されません。|새 문서에만 적용됩니다. 기존 파일은 변경되지 않습니다.
+New documents use UTF-8.|Новые документы используют UTF-8.|Los documentos nuevos usan UTF-8.|Les nouveaux documents utilisent UTF-8.|Neue Dokumente verwenden UTF-8.|I nuovi documenti usano UTF-8.|Novos documentos usam UTF-8.|新文稿使用 UTF-8。|新規書類はUTF-8を使用します。|새 문서는 UTF-8을 사용합니다.
+Duplicate copy|копия|copia|copie|Kopie|copia|cópia|副本|コピー|복사본
