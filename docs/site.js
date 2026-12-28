@@ -15,7 +15,7 @@ function show(i) {
     b.setAttribute('aria-pressed',String(j===i));
     slides[j].hidden = j!==i;
   });
-  document.querySelector('.demo p').textContent = notes[i][Number(root.lang==='ru')];
+  document.querySelector('.demo p:last-child').textContent = notes[i][Number(root.lang==='ru')];
 }
 buttons.forEach((b,i) => b.onclick = () => show(i));
 const texts = [...document.querySelectorAll('[data-ru],[data-label],[data-alt]')].map(el => {
@@ -27,6 +27,7 @@ function translate(code) {
   lang.textContent = code==='ru'?'EN':'RU';
   texts.forEach(t => t.el[t.prop] = t[code]);
   show(slide);
+  document.dispatchEvent(new Event("languagechange"));
 }
 translate(navigator.language.startsWith('ru')?'ru':'en');
 lang.onclick = () => translate(root.lang==='ru'?'en':'ru');

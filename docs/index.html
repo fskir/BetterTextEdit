@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BetterTextEdit — Markdown and plain text for Mac</title>
-<meta name="description" content="A free native macOS editor for Markdown and plain text. Switch views, edit multiple lines and open legacy Cyrillic files.">
+<meta name="description" content="Try BetterTextEdit in your browser. Remove duplicates, clean up pasted text and preview Markdown before downloading the free Mac app.">
 <meta property="og:image" content="https://fskir.github.io/BetterTextEdit/images/markdown.png">
 <link rel="icon" href="images/icon.png">
 <link rel="preload" href="fonts/golos.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script defer src="site.js"></script>
+<script defer src="editor.js"></script>
 </head>
 <body id="top">
 <header>
@@ -18,13 +19,47 @@
 </header>
 <main>
 <section class="hero">
-<h1 data-ru="Один файл.">Write in Markdown.</h1>
-<p class="second" data-ru="Два вида Markdown.">See it as you type.</p>
-<p data-ru="Пиши на Mac и переключайся между исходным текстом и оформленной заметкой в одном окне.">A native Mac editor for plain text and Markdown. Switch between formatting and source in the same window.</p>
-<div class="links"><a class="primary" href="#install" data-ru="Скачать бесплатно ↓">Download free ↓</a><a href="https://github.com/fskir/BetterTextEdit" >GitHub ↗</a></div>
-<small>1.0.0 · macOS 26+ · Apple silicon</small>
+<h1 data-ru="А если попробовать до установки?">Try it before you install.</h1>
+<p data-ru="BetterTextEdit — бесплатный редактор текста и Markdown для Mac. Попробуй на нашем списке или вставь свой текст.">BetterTextEdit is a free text and Markdown editor for Mac. Edit the packing list or paste your own text.</p>
+<noscript><a href="#install">Download BetterTextEdit ↓</a></noscript>
 </section>
+<section class="trial" hidden aria-label="Interactive editor" data-label="Интерактивный редактор">
+<div class="window">
+<div class="bar">
+<span class="lights" aria-hidden="true"></span>
+<div class="files">
+<button data-file="list" data-ru="Поездка.txt">Trip.txt</button>
+<button data-file="note" data-ru="Заметка.md">Note.md</button>
+<button data-file="own" data-ru="+ Свой текст">+ Your text</button>
+</div>
+</div>
+<div class="paper">
+<textarea id="draft" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Edit the demo text" data-label="Редактировать текст примера" dir="auto"></textarea>
+<div id="preview" tabindex="0" hidden></div>
+</div>
+<div class="status">
+<span id="count"></span>
+<button id="undo" data-ru="↶ Отменить">↶ Undo</button>
+<button id="copy" data-ru="Копировать">Copy</button>
+<button id="save" data-ru="Сохранить ↓">Save ↓</button>
+</div>
+</div>
+<p id="guide" aria-live="polite"></p>
+<div class="tools">
+<button id="unique" data-ru="Убрать повторы">Remove duplicates</button>
+<button id="sort" data-ru="По алфавиту">Sort A–Z</button>
+<button id="clean" data-ru="Убрать лишние пробелы">Clean up spacing</button>
+<button id="format" data-ru="Показать Markdown">Preview Markdown</button>
+</div>
+<small data-ru="Мини-версия в браузере. Текст никуда не отправляется. Сохрани его до перезагрузки страницы.">Browser demo. Your text stays on this device. Save it before reloading.</small>
+</section>
+<aside>
+<a class="primary" href="#install" data-ru="Скачать для Mac ↓">Get it for Mac ↓</a>
+<small>1.0.0 · macOS 26+ · Apple silicon</small>
+</aside>
 <section class="demo" aria-label="Screenshots" data-label="Снимки экрана">
+<h2 data-ru="А вот так — на Mac">Inside the Mac app</h2>
+<p class="intro" data-ru="В приложении можно править заметку прямо с оформлением. Нажми ⌘⇧M, чтобы увидеть исходный текст того же файла.">On your Mac, edit the formatted note directly. Press ⌘⇧M to see the source of the same file.</p>
 <div class="tabs"><button aria-pressed="true" data-view="markdown">Markdown</button><button aria-pressed="false" data-view="source" data-ru="Исходник">Source</button><button aria-pressed="false" data-view="settings" data-ru="Настройки">Settings</button></div>
 <div class="stage">
 <a href="images/markdown.png"><img src="images/markdown.png" alt="Field notes in visual Markdown mode" data-alt="Заметка в визуальном режиме Markdown"></a>
@@ -34,7 +69,7 @@
 <p aria-live="polite"></p>
 </section>
 <section>
-<h2 data-ru="Попробуй на своём тексте">Try it on your text</h2>
+<h2 data-ru="Когда одной правки мало">Make several edits at once</h2>
 <div class="row"><kbd>⌘ + Click</kbd><p data-ru="Поставь курсор в нескольких местах и редактируй их одновременно. Обычный щелчок вернёт один курсор.">Place cursors on several lines and edit them together. Click once without ⌘ to return to a single cursor.</p></div>
 <div class="row"><kbd>⌥ ↑ / ↓</kbd><p data-ru="Перемещай строки списка, не трогая буфер обмена. Чтобы сделать копию, нажми ⌘D.">Reorder a list without touching the clipboard. Press ⌘D to duplicate a line.</p></div>
 <div class="row"><kbd>⌘ ⇧ C</kbd><p data-ru="Узнай количество слов и символов в выделении и во всём документе. В визуальном режиме разметка не учитывается.">Count words and characters in a selection and the whole document. Visual mode counts only the text you see.</p></div>
@@ -68,5 +103,5 @@ bettertextedit</pre>
 <details><summary data-ru="Как сменить язык?">How do I change languages?</summary><p data-ru="При первом запуске редактор учитывает язык macOS. В настройках можно выбрать один из десяти языков и перезапустить приложение.">The editor follows macOS language preferences. Choose one of ten languages in Settings and restart the app.</p></details>
 </section>
 </main>
-<footer><span>© 2026 Kirill Grablin</span><a href="https://github.com/fskir/BetterTextEdit/blob/main/CHANGELOG.md" data-ru="История версий ↗">Changelog ↗</a><a href="https://github.com/fskir/BetterTextEdit/blob/main/LICENSING.md" data-ru="Лицензия ↗">License ↗</a><a href="#top" data-ru="Наверх ↑">Top ↑</a></footer>
+<footer><a href="https://github.com/fskir/BetterTextEdit">GitHub ↗</a><span>© 2026 Kirill Grablin</span><a href="https://github.com/fskir/BetterTextEdit/blob/main/CHANGELOG.md" data-ru="История версий ↗">Changelog ↗</a><a href="https://github.com/fskir/BetterTextEdit/blob/main/LICENSING.md" data-ru="Лицензия ↗">License ↗</a><a href="#top" data-ru="Наверх ↑">Top ↑</a></footer>
 </body></html>

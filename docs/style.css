@@ -13,9 +13,9 @@ nav{position:absolute;right:max(4%,50% - 580px);top:14px;gap:8px;font-size:15px;
 main,footer{width:min(90%,880px);margin:auto}
 section{margin-bottom:100px}
 .hero{text-align:center;padding-top:132px;margin:0 -4% 44px}
-h1,.second{font-weight:600;font-size:clamp(34px,6.6vw,82px);letter-spacing:-.065em;line-height:1.04;margin:0}
-.second{color:var(--dim)}
-.hero p:not(.second){max-width:530px;margin:24px auto 0;text-wrap:balance}
+h1{font-weight:600;font-size:clamp(34px,6.6vw,82px);letter-spacing:-.065em;line-height:1.04;margin:0}
+
+.hero p{max-width:530px;margin:24px auto 0;text-wrap:balance}
 .links{gap:26px;margin:25px 0 13px;font-weight:550;flex-wrap:wrap}
 .primary{padding:16px 27px;background:var(--fg);color:var(--bg);border-radius:60px}
 small,.note,.demo p,footer{color:var(--dim);font-size:15px}
@@ -55,7 +55,7 @@ body{font-size:16px}
 nav{inset:5px 4% auto;justify-content:space-between;pointer-events:none}
 nav button{pointer-events:auto}
 .hero{margin-inline:0;padding-top:110px}
-.hero p:not(.second){margin-top:18px}
+.hero p{margin-top:18px}
 section{margin-bottom:70px}
 .tabs button{padding:0 10px;font-size:14px}
 .stage img{border-radius:9px}
@@ -84,4 +84,65 @@ th,td{padding:0;overflow-wrap:normal}
 tr th:first-child{grid-column:1/-1}
 thead th:first-child{display:none}
 tbody th{font-size:16px}
+}
+
+/* The first screen is a working sample, with the Mac screenshots below it. */
+[hidden]{display:none!important}
+.hero{padding-top:104px;margin-bottom:26px}
+.hero h1{font-size:clamp(38px,5.6vw,68px);text-wrap:balance}
+.hero p{margin-top:16px;max-width:640px}
+.trial{max-width:740px;margin:0 auto;text-align:center}
+.window{border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 10px 38px #15232314;background:var(--bg)}
+.bar,.status,.tools,.files{display:flex;align-items:center}
+.bar{background:var(--soft);position:relative;justify-content:center;padding:6px}
+.lights{position:absolute;left:19px;width:12px;height:12px;background:#ff6159;border-radius:50%;box-shadow:20px 0 #ffbd2e,40px 0 #28c840}
+.files{gap:4px}
+.files button,.status button,.tools button{border-radius:40px;padding:0 16px;font-weight:500;font-size:15px}
+.files [aria-pressed=true]{background:var(--bg);color:var(--fg);box-shadow:0 1px 5px #1523231a}
+#draft,#preview{display:block;box-sizing:border-box;width:100%;height:205px;border:0;background:transparent;color:inherit;resize:none;overflow:auto;outline-offset:-3px;text-align:start;padding:18px 24px 18px 58px;font:17px/27px ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.paper{position:relative}
+.paper:before{content:"";position:absolute;inset:0 auto 0 38px;border-left:2px solid #ee40468a;pointer-events:none}
+#preview :is(h2,h3,h4){margin:0;font:700 21px/1.35 Golos,sans-serif}
+#preview code{background:var(--soft);border-radius:4px;padding:2px 6px}
+.status{padding:0 10px;border-top:1px solid var(--line);font-size:14px}
+.status button{font-size:14px;padding:0 11px}
+.status span{margin-right:auto;margin-left:12px;color:var(--dim)}
+button:disabled{opacity:.42;cursor:default}
+#guide{font-size:17px;margin:24px auto 13px;text-wrap:balance}
+.tools{gap:8px;justify-content:center;flex-wrap:wrap}
+.tools button{background:var(--soft)}
+.tools button:first-child,.tools:has(#unique[hidden]) #format{background:var(--fg);color:var(--bg)}
+.trial small{display:block;margin:14px auto 0;font-size:13px;text-wrap:balance}
+aside{text-align:center;margin:26px auto 95px}
+aside .primary{display:inline-block;font-weight:550;background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+aside .primary:hover{color:var(--bg);background:var(--fg);opacity:1}
+aside small{display:block;margin-top:8px}
+.demo{text-align:center}
+.demo h2{margin-bottom:14px}
+.demo p.intro{font-size:18px;color:var(--fg);max-width:630px;margin:0 auto 25px;text-wrap:balance}
+@media(max-width:620px){
+.lights{display:none}
+.hero{padding-top:84px;margin-bottom:18px}
+.hero h1{font-size:clamp(31px,8.5vw,43px)}
+.hero p{margin-top:12px}
+.files{gap:0}
+.files button,.status button,.tools button{padding:0 9px;font-size:13px}
+.status{padding:0 4px;font-size:12px}
+.status span{margin-left:6px}
+#draft,#preview{font-size:16px;line-height:24px;padding:12px 10px 12px 26px;height:176px}
+.paper:before{left:14px}
+#guide{font-size:16px;margin:18px 0 10px}
+.tools{gap:6px}
+aside{margin:20px auto 68px}
+}
+#guide a{display:inline-block;text-decoration:underline;text-underline-offset:4px}
+.status{white-space:nowrap;flex-wrap:wrap;justify-content:center}
+@media(max-width:450px){
+.status button{padding:0 6px;font-size:12px}
+.status span{font-size:11px}
+.files button{padding:0 7px}
+}
+@media(max-width:360px){
+.status span{display:none}
+.files button{font-size:12px;padding:0 5px}
 }
