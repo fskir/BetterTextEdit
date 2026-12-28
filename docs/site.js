@@ -38,3 +38,19 @@ theme.onclick = () => {
     document.startViewTransition(toggle);
   else toggle();
 };
+
+// Keep structured answers in sync with the visible FAQ in both languages.
+const faqData = document.createElement('script');
+faqData.type = 'application/ld+json';
+document.head.append(faqData);
+function updateFAQ() {
+  faqData.textContent = JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: [...document.querySelectorAll('.faq details')].map(item => ({
+      '@type': 'Question', name: item.querySelector('summary').textContent,
+      acceptedAnswer: {'@type': 'Answer', text: item.querySelector('p').textContent}
+    }))
+  });
+}
+document.addEventListener('languagechange', updateFAQ);
+updateFAQ();

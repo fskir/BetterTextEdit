@@ -21,6 +21,7 @@
 <section class="hero">
 <h1 data-ru="Блокнот на каждый день">Your everyday Mac notepad</h1>
 <p data-ru="Лёгкий редактор для Mac, где удобно и записать мысль, и поправить сто строк за раз. Попробуй на списке для поездки.">A lightweight editor for jotting down an idea or fixing a hundred lines at once. Try it on this packing list.</p>
+<a class="proof" href="#memory" data-ru="На 45% меньше памяти, чем у TextEdit, с 10 файлами ↓">45% less memory than TextEdit with 10 files ↓</a>
 <noscript><a href="#install">Download BetterTextEdit ↓</a></noscript>
 </section>
 <section class="trial" hidden aria-label="Interactive editor" data-label="Интерактивный редактор">
@@ -57,28 +58,42 @@
 <a class="primary" href="#install" data-ru="Скачать бесплатно ↓">Get it free for Mac ↓</a>
 <small>1.0.0 · macOS 26+ · Apple silicon</small>
 </aside>
-<section class="life">
-<h2 data-ru="Мелочи, на которые уходит время">Little edits that add up</h2>
-<div class="row"><h3 data-ru="Поймать мысль">Catch an idea</h3><p data-ru="Открой вкладку и сразу пиши. Включи название по первой строке, чтобы потом найти «Идеи для отпуска» среди десятка черновиков.">Open a tab and start typing. Turn on first-line titles so you can find “Trip ideas” among a dozen drafts.</p></div>
-<div class="row"><h3 data-ru="Собрать список">Make a list</h3><p data-ru="Скопируй покупки из переписки. Удали повторы, расставь строки по алфавиту или перемести нужное наверх клавишами ⌥↑ и ⌥↓.">Paste a shopping list from a group chat. Remove duplicates, sort alphabetically or move the essentials to the top with ⌥↑ and ⌥↓.</p></div>
-<div class="row"><h3 data-ru="Поправить сразу">Fix it in one go</h3><p data-ru="Нужно добавить один и тот же префикс к нескольким адресам? Расставь курсоры с ⌘ и набери его один раз. Обычный щелчок вернёт один курсор.">Need the same prefix on several addresses? Hold ⌘ and click to place cursors, then type once. A plain click takes you back to one cursor.</p></div>
-<div class="row"><h3 data-ru="Уложиться в лимит">Fit a word limit</h3><p data-ru="Выдели абзац и нажми ⌘⇧C. Увидишь число слов и символов в нём и во всём черновике, в том числе без пробелов.">Select a paragraph and press ⌘⇧C. Check words and characters, with or without spaces, in the selection and the entire draft.</p></div>
-</section>
-<section class="memory">
-<h2 data-ru="Десять вкладок. Один лист перед глазами.">Ten tabs. One page in front of you.</h2>
-<p data-ru="Оставь открытыми список покупок, планы на выходные и черновик письма. Когда ты открываешь несколько файлов вместе, BetterTextEdit загружает текст каждого, а поле ввода для фоновой вкладки создаёт только при переходе к ней.">Leave your shopping list, weekend plans and a half-written letter open. When you open several files together, BetterTextEdit reads them all but waits until you select a background tab to build its editing view.</p>
+<section class="memory" id="memory">
+<div class="story">
+<span class="eyebrow" data-ru="Почему появился BetterTextEdit">Why I built BetterTextEdit</span>
+<h2 data-ru="3,16 ГиБ. У блокнота?">3.16 GiB. For a text editor?</h2>
+<p data-ru="Однажды я увидел эту цифру у TextEdit в «Мониторинге системы». Редактор работал восемь дней, в окне было 25 вкладок. А 24 сохранённых файла вместе весили меньше 200 КиБ.">I saw that number next to TextEdit in Activity Monitor. The app had been running for eight days and had 25 tabs open. The 24 saved files together came to less than 200 KiB.</p>
+<p data-ru="Мне хотелось держать под рукой сколько угодно заметок и не думать, какие пора закрыть. С этого начался BetterTextEdit.">I wanted to keep my notes handy without deciding which tabs to close. That’s how BetterTextEdit started.</p>
+<details><summary data-ru="Что показала диагностика?">What did the investigation show?</summary>
+<p data-ru="В одной длительной сессии TextEdit 1.21 показатель macOS physical footprint достигал 8,78 ГиБ. В него входят и вытесненные страницы. Это не значит, что всё это время столько оперативной памяти было занято.">In that long-running TextEdit 1.21 session, macOS reported a peak physical footprint of 8.78 GiB. This accounting includes paged-out memory. It does not mean that much RAM stayed in use.</p>
+<p data-ru="В трёх из четырёх проверок обзор вкладок возвращал в оперативную память 18 графических буферов общим объёмом около 1,15 ГиБ. Их происхождение установить не удалось. Я подготовил отчёт для Apple. Воспроизводится ли пик при новом запуске, неизвестно.">In three of four checks, opening Tab Overview brought 18 graphics buffers totalling about 1.15 GiB back into RAM. I prepared a report for Apple. What originally allocated those buffers remains unknown. Whether a fresh session would reach the same peak is unknown.</p>
+</details></div>
+<div class="benchmark">
+<span class="eyebrow" data-ru="Отдельный тест · одинаковые файлы">Separate test · same files</span>
+<h2><strong data-ru="На 45% меньше">45% less</strong> <span data-ru="памяти при открытии десяти файлов">memory opening ten files</span></h2>
+<p data-ru="Мы запустили оба редактора с одними и теми же десятью файлами. BetterTextEdit читает их все, но создаёт поле редактирования для фоновой вкладки только при переходе к ней.">We launched each app with the same ten files. BetterTextEdit reads them all but waits until you select a background tab to build its editing view.</p>
 <figure>
-<figcaption data-ru="Память при открытии 10 TXT-файлов вместе">Memory footprint with 10 TXT files opened together</figcaption>
+<figcaption data-ru="Physical footprint · 10 TXT-файлов · через 5 секунд">Physical footprint · 10 TXT files · after 5 seconds</figcaption>
 <div class="measure">BetterTextEdit<span class="track"><i style="--size:55.24%"></i></span><b data-ru="52,45 МиБ">52.45 MiB</b></div>
 <div class="measure">TextEdit<span class="track"><i style="--size:100%"></i></span><b data-ru="94,95 МиБ">94.95 MiB</b></div>
 </figure>
-<p data-ru="При таком запуске BetterTextEdit занял примерно на 45% меньше памяти по метрике macOS physical footprint.">In this test, macOS attributed about 45% less physical memory to BetterTextEdit.</p>
 <details><summary data-ru="Как измеряли и что с одним файлом?">How did we test? What about one file?</summary>
 <p data-ru="На одном Mac с Apple M3, 16 ГиБ памяти и macOS 27.0.1 мы по очереди запускали BetterTextEdit 1.0.0 (сборка 49) и TextEdit 1.21 с текущими настройками. Каждый редактор открывал одни и те же TXT-файлы по 200 строк с латиницей и кириллицей. До замера вкладки не переключали.">We alternated fresh launches of BetterTextEdit 1.0.0 (Build 49) and TextEdit 1.21 on one Apple M3 Mac with 16 GiB of memory running macOS 27.0.1. Both used their existing settings and opened the same TXT files, each with 200 lines of Latin and Cyrillic text. We did not switch tabs before measuring.</p>
 <p data-ru="На графике — медиана трёх замеров physical footprint через 5 секунд после запуска. С одним файлом получили 33,81 МиБ у BetterTextEdit и 46,14 МиБ у TextEdit, причём у TextEdit разброс составил от 32,95 до 46,34 МиБ.">The chart shows median physical footprint five seconds after launch across three runs. With one file, medians were 33.81 MiB for BetterTextEdit and 46.14 MiB for TextEdit. TextEdit varied from 32.95 to 46.34 MiB.</p>
 <p data-ru="Другая метрика, объём резидентной памяти (RSS), включает общие страницы. С одним файлом RSS был выше у BetterTextEdit (116,83 против 84,67 МиБ). Скорость запуска и ввода в этом сравнении не измеряли.">Resident size (RSS) includes shared pages. With one file, BetterTextEdit had higher median RSS (116.83 vs. 84.67 MiB). This comparison did not measure launch or typing speed.</p>
 <a href="memory.csv" download data-ru="Все 12 замеров в CSV ↓">Download all 12 measurements ↓</a>
 </details>
+<details><summary data-ru="А как быстро обрабатывается ввод?">How fast is typing in BetterTextEdit?</summary>
+<p data-ru="В отдельном тесте BetterTextEdit 1.0.0 обработка вставки текста занимала 0,62 мс в TXT размером 1 МиБ и 2,02 мс в Markdown размером 100 КиБ. Это медианы 45 и 90 вставок в начале, середине и конце документа без вывода окна на экран.">In a separate BetterTextEdit 1.0.0 test, inserting text took 0.62 ms in a 1 MiB TXT file and 2.02 ms in a 100 KiB Markdown file. These are medians of 45 and 90 insertions at the beginning, middle and end of a document with no visible window.</p>
+<p data-ru="Тест измеряет работу редактора без задержки клавиатуры и экрана. Напрямую с TextEdit скорость не сравнивали.">This measures editor processing, excluding keyboard and display latency. We did not benchmark TextEdit alongside it.</p>
+</details>
+</div></section>
+<section class="life">
+<h2 data-ru="Мелочи, на которые уходит время">Little edits that add up</h2>
+<div class="row"><h3 data-ru="Поймать мысль">Catch an idea</h3><p data-ru="Открой вкладку и сразу пиши. Включи название по первой строке, чтобы потом найти «Идеи для отпуска» среди десятка черновиков.">Open a tab and start typing. Turn on first-line titles so you can find “Trip ideas” among a dozen drafts.</p></div>
+<div class="row"><h3 data-ru="Собрать список">Make a list</h3><p data-ru="Скопируй покупки из переписки. Удали повторы, расставь строки по алфавиту или перемести нужное наверх клавишами ⌥↑ и ⌥↓.">Paste a shopping list from a group chat. Remove duplicates, sort alphabetically or move the essentials to the top with ⌥↑ and ⌥↓.</p></div>
+<div class="row"><h3 data-ru="Поправить сразу">Fix it in one go</h3><p data-ru="Нужно добавить один и тот же префикс к нескольким адресам? Расставь курсоры с ⌘ и набери его один раз. Обычный щелчок вернёт один курсор.">Need the same prefix on several addresses? Hold ⌘ and click to place cursors, then type once. A plain click takes you back to one cursor.</p></div>
+<div class="row"><h3 data-ru="Уложиться в лимит">Fit a word limit</h3><p data-ru="Выдели абзац и нажми ⌘⇧C. Увидишь число слов и символов в нём и во всём черновике, в том числе без пробелов.">Select a paragraph and press ⌘⇧C. Check words and characters, with or without spaces, in the selection and the entire draft.</p></div>
 </section>
 <section class="demo" aria-label="Screenshots" data-label="Снимки экрана">
 <h2 data-ru="Всё на своём месте">Right at home on your Mac</h2>
@@ -116,9 +131,25 @@
 brew install --formula fskir/bettertextedit/bettertextedit
 bettertextedit</pre>
 <p data-ru="Или после первой команды установи готовое приложение. Предупреждение macOS относится и к нему.">Or, after the first command, install the prebuilt app. The same macOS warning applies.</p>
-<pre>brew install --cask fskir/bettertextedit/bettertextedit</pre></details>
-<details><summary data-ru="Что делать, если кириллица не читается?">What if Cyrillic text looks garbled?</summary><p data-ru="Редактор распознаёт UTF-8, Windows-1251 и Mac Cyrillic. Если он ошибся, перед правкой выбери «Файл» → «Открыть в кодировке». При первом сохранении можно перейти на UTF-8.">The editor detects UTF-8, Windows-1251 and Mac Cyrillic. If it guesses wrong, use File → Reopen with Encoding before editing. You can switch to UTF-8 when saving.</p></details>
-<details><summary data-ru="Как сменить язык?">How do I change languages?</summary><p data-ru="При первом запуске редактор учитывает язык macOS. В настройках можно выбрать один из десяти языков и перезапустить приложение.">The editor follows macOS language preferences. Choose one of ten languages in Settings and restart the app.</p></details>
+<pre>brew install --cask fskir/bettertextedit/bettertextedit</pre></details></section>
+<section class="faq">
+<span class="eyebrow" data-ru="Вопросы и ответы">FAQ</span>
+<h2 data-ru="Остались вопросы?">Still curious?</h2>
+<div class="columns">
+<div><h3 data-ru="Что я получу?">What do I get?</h3>
+<details><summary data-ru="Это бесплатно? А потом?">Is there a subscription?</summary><p data-ru="Версия 1.0.0 бесплатна. Все функции доступны сразу, без аккаунта, пробного периода и подписки. Код редактора открыт по лицензии MIT.">Version 1.0.0 is free. All features are available without an account, trial or subscription. The editor code is available under MIT.</p></details>
+<details><summary data-ru="Мне нужно знать Markdown?">Do I need to learn Markdown?</summary><p data-ru="Нет. Пиши в обычном TXT. Если захочешь добавить заголовки или выделить главное, открой файл .md и нажми ⌘⇧M для переключения между разметкой и оформлением.">No. Write in a plain TXT file. For headings or emphasis, open a .md file and press ⌘⇧M to switch between source and formatted text.</p></details>
+<details><summary data-ru="Можно оставить оба редактора?">Can I keep Apple TextEdit too?</summary><p data-ru="Да. BetterTextEdit устанавливается отдельно. Открой файл через «Открыть в программе» в Finder и попробуй редактор, не меняя приложение по умолчанию.">Yes. BetterTextEdit installs separately. Use Open With in Finder to try it on one file without changing your default editor.</p></details>
+<details><summary data-ru="Куда попадает текст из демо?">Where does my demo text go?</summary><p data-ru="Он обрабатывается в этой вкладке браузера и не отправляется на сервер. До перезагрузки нажми «Сохранить» или «Копировать».">Your text stays in this browser tab and is never sent to a server. Save or copy it before reloading.</p></details>
+</div>
+<div><h3 data-ru="А что, если…">What if…</h3>
+<details><summary data-ru="У меня Mac на Intel. Подойдёт?">Will it run on an Intel Mac?</summary><p data-ru="Эта сборка работает только на Mac с чипом Apple и macOS 26 или новее. Проверь чип и версию системы в меню Apple → «Об этом Mac».">This build requires Apple silicon and macOS 26 or later. Check your chip and system version in the Apple menu under About This Mac.</p></details>
+<details><summary data-ru="Почему macOS блокирует запуск?">Why might macOS block the app?</summary><p data-ru="У сборки локальная подпись без нотарификации Apple. Если система блокирует запуск, можно собрать приложение из исходников. Инструкция есть в разделе установки.">This build is ad hoc signed and has not been notarized by Apple. If macOS blocks it, the installation section links to instructions for building from source.</p></details>
+<details><summary data-ru="А если вместо букв непонятные символы?">What if Cyrillic text looks garbled?</summary><p data-ru="До первой правки выбери «Файл» → «Открыть в кодировке». Для старых файлов попробуй Windows-1251 или Mac Cyrillic. При сохранении можно перейти на UTF-8.">Before editing, choose File → Reopen with Encoding. Try Windows-1251 or Mac Cyrillic for older files. You can switch to UTF-8 when saving.</p></details>
+<details><summary data-ru="Что сохранится при отправке файла?">What travels with a shared file?</summary><p data-ru="Текст и разметка Markdown останутся в файле. Выравнивание, метаданные и позиция курсора хранятся отдельно в расширенных атрибутах macOS. При пересылке эти атрибуты могут потеряться.">The file contains your text and Markdown syntax. Alignment, metadata and cursor position use macOS extended attributes, which some transfer services strip.</p></details>
+</div>
+</div>
+<a class="primary" href="#install" data-ru="К установке ↑">Back to installation ↑</a>
 </section>
 </main>
 <footer><a href="https://github.com/fskir/BetterTextEdit">GitHub ↗</a><span>© 2026 Kirill Grablin</span><a href="https://github.com/fskir/BetterTextEdit/blob/main/CHANGELOG.md" data-ru="История версий ↗">Changelog ↗</a><a href="https://github.com/fskir/BetterTextEdit/blob/main/LICENSING.md" data-ru="Лицензия ↗">License ↗</a><a href="#top" data-ru="Наверх ↑">Top ↑</a></footer>
