@@ -107,13 +107,14 @@ details[open] summary:after{transform:rotate(45deg)}
 .release{font-size:15px}
 .columns,details{text-align:left}
 .columns h3{margin:18px 0}
-.share{margin:-12px auto 22px;font-size:15px}
-.share button{color:var(--red);font-weight:550;text-decoration:underline;text-underline-offset:4px}
-.share input{width:100%;max-width:400px;padding:8px;font-size:16px}
 .links{gap:26px;font-weight:550;margin-bottom:18px}
 #install{margin-bottom:60px}
-#install .notice{font-size:15px}
-#install details{max-width:710px;margin:32px auto 0;padding:0}
+#install h2{font-size:clamp(28px,3vw,42px);margin-bottom:10px}
+#install .eyebrow{color:var(--dim);font-weight:400}
+#install>.links{gap:6px 20px;margin-bottom:12px}
+#install .notice{font-size:14px;margin-bottom:0;text-wrap:balance}
+#install details a{display:inline-flex;align-items:center;min-height:44px}
+#install details{max-width:710px;margin:22px auto 0;padding:0}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--paper);padding:16px;border-radius:12px;font-size:14px}
 footer{padding:28px 0 44px;flex-wrap:wrap;gap:18px}
 @media(max-width:980px){
@@ -197,3 +198,10 @@ h1,h2,h3,.row p,summary,.tabs button,.links a{overflow-wrap:anywhere}
 #lang{position:absolute;inset:0;width:100%;height:100%;opacity:0}
 .locale:focus-within{outline:2px solid var(--red);border-radius:8px}
 }
+#install .packages{display:flex;align-items:stretch;max-width:100%;border-radius:15px;background:color-mix(in srgb,var(--fg) 73%,var(--soft))}
+#install .packages .primary{padding-inline:clamp(12px,3vw,24px);position:relative;box-shadow:3px 0 8px #0002}
+#install .zip{display:flex;align-items:center;padding:0 18px;color:var(--bg);white-space:nowrap}
+#install .zip:hover{text-decoration:underline;text-underline-offset:4px}
+#install .secondary{font-size:15px;padding-inline:18px}
+#install details h3{margin:22px 0 0;font-size:17px}
+#install details p{overflow-wrap:anywhere}

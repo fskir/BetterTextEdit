@@ -169,18 +169,23 @@
 </div>
 </section>
 <section id="install">
-<span id="available" class="eyebrow">BetterTextEdit 2.0.0 · Build 100</span>
 <h2 data-ru="Скачай BetterTextEdit бесплатно">Get BetterTextEdit for free</h2>
-<p data-ru="Для Mac с чипом Apple и macOS 26 или новее. Открой DMG и перетащи BetterTextEdit в «Программы».">For Apple silicon Macs running macOS 26 or later. Open the DMG and drag BetterTextEdit to Applications.</p>
-<div class="share" hidden>
-<button id="share" data-ru="Скопировать ссылку для Mac">Copy link to open on your Mac</button>
-<input hidden readonly aria-label="Website URL" data-label="Ссылка на сайт">
-<span role="status"></span>
+<span id="available" class="eyebrow">2.0.0 (build 100) · Apple silicon · macOS 26+</span>
+<div class="links">
+<div class="packages"><a class="primary" href="https://github.com/fskir/BetterTextEdit/releases/download/v2.0.0/BetterTextEdit-2.0.0-arm64.dmg" data-ru="Скачать DMG ↓">Download DMG ↓</a><a class="zip" href="https://github.com/fskir/BetterTextEdit/releases/download/v2.0.0/BetterTextEdit-2.0.0-arm64.zip">ZIP ↓</a></div>
+<a class="secondary" href="https://github.com/fskir/BetterTextEdit#build-locally" data-ru="Собрать из исходников ↗">Build from source ↗</a>
 </div>
-<p class="notice" data-ru="У приложения локальная подпись без нотарификации Apple. macOS может заблокировать запуск. В этом случае можно собрать приложение из исходников.">The app is ad hoc signed and has not been notarized by Apple. macOS may block it. You can build from source instead.</p>
-<div class="links"><a class="primary" href="https://github.com/fskir/BetterTextEdit/releases/download/v2.0.0/BetterTextEdit-2.0.0-arm64.dmg" data-ru="Скачать DMG ↓">Download DMG ↓</a><a href="https://github.com/fskir/BetterTextEdit/releases/download/v2.0.0/BetterTextEdit-2.0.0-arm64.zip">ZIP ↓</a><a href="https://github.com/fskir/BetterTextEdit#build-locally" data-ru="Собрать самому ↗">Build locally ↗</a></div>
+<p class="notice" data-ru="Приложение не прошло нотарификацию Apple. macOS может заблокировать запуск.">Apple hasn’t notarized this app. macOS may block it.</p>
+<details><summary data-ru="Установка, безопасность и Homebrew">Installation, security and Homebrew</summary>
+<p data-ru="Для Mac с чипом Apple и macOS 26 или новее. Открой DMG и перетащи BetterTextEdit в «Программы».">For Apple silicon Macs running macOS 26 or later. Open the DMG and drag BetterTextEdit to Applications.</p>
+<h3 data-ru="Безопасно ли открывать приложение?">Is it safe to open?</h3>
+<p data-ru="Локальная подпись не подтверждает личность разработчика. Сравни SHA-256 скачанного файла со значением в SHA256SUMS на GitHub. Совпадение подтверждает, что файл тот же, что в релизе, но не гарантирует его безопасность.">The ad hoc signature doesn’t verify the developer’s identity. Compare the file’s SHA-256 with SHA256SUMS on GitHub. A match confirms the file is identical to the release, but can’t guarantee it’s safe.</p>
 <a class="release" href="https://github.com/fskir/BetterTextEdit/releases/tag/v2.0.0" data-ru="Версия 2.0.0 и контрольные суммы ↗">Release 2.0.0 and checksums ↗</a>
-<details><summary data-ru="Как установить через Homebrew?">How do I install with Homebrew?</summary>
+<h3 data-ru="Что делать, если macOS блокирует запуск?">What if macOS blocks the app?</h3>
+<p data-ru="Если macOS сообщает об угрозе или повреждении файла либо контрольная сумма не совпадает, не открывай приложение. Продолжай только если доверяешь источнику и macOS не может проверить разработчика.">Stop if macOS reports malware or damage, or if the checksum differs. Only continue if you trust the source and macOS can’t verify the developer.</p>
+<p data-ru="Попробуй запустить BetterTextEdit. Открой «Системные настройки» → «Конфиденциальность и безопасность». Прокрути до раздела «Безопасность», нажми «Всё равно открыть» рядом с BetterTextEdit и подтверди запуск кнопкой «Открыть».">Try opening BetterTextEdit once. Go to System Settings → Privacy & Security, scroll to Security, click Open Anyway next to BetterTextEdit and confirm with Open.</p>
+<a href="https://support.apple.com/102445">Apple Support ↗</a>
+<h3>Homebrew</h3>
 <p data-ru="Добавь репозиторий и собери приложение локально.">Add the project tap and build locally.</p>
 <pre>brew tap fskir/bettertextedit https://github.com/fskir/BetterTextEdit.git
 brew install --formula fskir/bettertextedit/bettertextedit

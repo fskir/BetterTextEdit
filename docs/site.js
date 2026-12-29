@@ -101,19 +101,3 @@ document.addEventListener('keydown', event => {
     toggleMenu.focus();
   }
 });
-
-const share = document.querySelector('.share');
-const address = share.querySelector('input');
-const feedback = share.querySelector('[role=status]');
-share.hidden = false;
-address.value = document.querySelector('link[rel=canonical]').href;
-share.querySelector('button').onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(address.value);
-    feedback.textContent = localText('Link copied','Ссылка скопирована');
-  } catch {
-    address.hidden = false;
-    address.select();
-  }
-};
-document.addEventListener('languagechange', () => { feedback.textContent = ''; });
