@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <link rel="icon" href="images/icon.png">
 <link rel="preload" href="fonts/golos.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3b8f3f557e">
+<link rel="stylesheet" href="style.css?v=660db7236d">
 <script defer src="languages.js?v=930e4a8b6a"></script>
 <script defer src="site.js?v=f82c2a617f"></script>
 <script defer src="editor.js?v=0d344706a7"></script>
@@ -123,27 +123,27 @@
 <p data-ru="Однажды я увидел эту цифру у TextEdit в «Мониторинге системы». Редактор работал восемь дней, в окне было 25 вкладок. А 24 сохранённых файла вместе весили меньше 200 КиБ.">I saw that number next to TextEdit in Activity Monitor. The app had been running for eight days and had 25 tabs open. The 24 saved files together came to less than 200 KiB.</p>
 <p data-ru="Мне хотелось держать под рукой сколько угодно заметок и не думать, какие пора закрыть. С этого начался BetterTextEdit.">I wanted to keep my notes handy without deciding which tabs to close. That’s how BetterTextEdit started.</p>
 <details><summary data-ru="Что показала диагностика?">What did the investigation show?</summary>
-<p data-ru="В одной длительной сессии TextEdit 1.21 показатель macOS physical footprint достигал 8,78 ГиБ. В него входят и вытесненные страницы. Это не значит, что всё это время столько оперативной памяти было занято.">In that long-running TextEdit 1.21 session, macOS reported a peak physical footprint of 8.78 GiB. This accounting includes paged-out memory. It does not mean that much RAM stayed in use.</p>
+<p data-ru="В одной длительной сессии TextEdit 1.21 фактическое потребление памяти (Physical Footprint) по данным macOS достигало 8,78 ГиБ. В него входят и вытесненные страницы. Это не значит, что всё это время столько оперативной памяти было занято.">In that long-running TextEdit 1.21 session, macOS reported a peak physical footprint of 8.78 GiB. This accounting includes paged-out memory. It does not mean that much RAM stayed in use.</p>
 <p data-ru="В трёх из четырёх проверок обзор вкладок возвращал в оперативную память 18 графических буферов общим объёмом около 1,15 ГиБ. Их происхождение установить не удалось. Я подготовил отчёт для Apple. Воспроизводится ли пик при новом запуске, неизвестно.">In three of four checks, opening Tab Overview brought 18 graphics buffers totalling about 1.15 GiB back into RAM. I prepared a report for Apple. What originally allocated those buffers remains unknown. Whether a fresh session would reach the same peak is unknown.</p>
 </details></div>
 <div class="benchmark">
 <span class="eyebrow" data-ru="BetterTextEdit 2.0.0 и TextEdit · тест на одном Mac">BetterTextEdit 2.0.0 vs. TextEdit on the same Mac</span>
-<h2><strong data-ru="На 48% меньше">48% less</strong> <span data-ru="памяти при открытии десяти файлов">memory opening ten files</span></h2>
+<h2><strong class="other-locales" data-ru="На 48% меньше">48% less</strong><strong class="ru-only">На <span class="result-note">48%<sup><a href="#memory-note" aria-label="Условия сравнения памяти">*</a></sup></span> меньше</strong> <span data-ru="памяти при открытии десяти файлов">memory opening ten files</span></h2>
 <p data-ru="Мы запустили оба редактора с одними и теми же десятью файлами. BetterTextEdit читает их все, но создаёт поле редактирования для фоновой вкладки только при переходе к ней.">We launched each app with the same ten files. BetterTextEdit reads them all but waits until you select a background tab to build its editing view.</p>
 <figure>
-<figcaption data-ru="Physical footprint · 10 TXT-файлов · через 5 секунд">Physical footprint · 10 TXT files · after 5 seconds</figcaption>
+<figcaption data-ru="Фактическое потребление памяти (Physical Footprint) · 10 TXT-файлов · через 5 секунд">Physical footprint · 10 TXT files · after 5 seconds</figcaption>
 <div class="measure">BetterTextEdit<span class="track"><i style="--size:52.09%"></i></span><b data-ru="49,44 МиБ">49.44 MiB</b></div>
 <div class="measure">TextEdit<span class="track"><i style="--size:100%"></i></span><b data-ru="94,91 МиБ">94.91 MiB</b></div>
 </figure>
 <details><summary data-ru="Как измеряли и что с одним файлом?">How did we test? What about one file?</summary>
 <p data-ru="На одном Mac с Apple M3, 16 ГиБ памяти и macOS 27.0.1 мы по очереди запускали BetterTextEdit 2.0.0 (сборка 100) и TextEdit 1.21 без восстановления сессии. Каждый редактор открывал одни и те же TXT-файлы по 200 строк с латиницей и кириллицей. До замера вкладки не переключали.">We alternated fresh launches of BetterTextEdit 2.0.0 (Build 100) and TextEdit 1.21 on one Apple M3 Mac with 16 GiB of memory running macOS 27.0.1. With session restoration off, both opened the same TXT files, each with 200 lines of Latin and Cyrillic text. We did not switch tabs before measuring.</p>
-<p data-ru="На графике — медиана трёх замеров physical footprint через 5 секунд после запуска. С одним файлом получили 35,31 МиБ у BetterTextEdit и 33,17 МиБ у TextEdit, причём у TextEdit разброс составил от 33,11 до 33,39 МиБ.">The chart shows median physical footprint five seconds after launch across three runs. With one file, medians were 35.31 MiB for BetterTextEdit and 33.17 MiB for TextEdit. TextEdit varied from 33.11 to 33.39 MiB.</p>
+<p data-ru="На графике — медиана трёх замеров фактического потребления памяти (Physical Footprint) через 5 секунд после запуска. С одним файлом получили 35,31 МиБ у BetterTextEdit и 33,17 МиБ у TextEdit, причём у TextEdit разброс составил от 33,11 до 33,39 МиБ.">The chart shows median physical footprint five seconds after launch across three runs. With one file, medians were 35.31 MiB for BetterTextEdit and 33.17 MiB for TextEdit. TextEdit varied from 33.11 to 33.39 MiB.</p>
 <p data-ru="Другая метрика, объём резидентной памяти (RSS), включает общие страницы. С одним файлом RSS был выше у BetterTextEdit (110,58 против 77,12 МиБ). Скорость запуска и ввода в этом сравнении не измеряли.">Resident size (RSS) includes shared pages. With one file, BetterTextEdit had higher median RSS (110.58 vs. 77.12 MiB). This comparison did not measure launch or typing speed.</p>
 <a href="memory.csv?v=200100" download data-ru="Все 12 замеров в CSV ↓">Download all 12 measurements ↓</a>
 </details>
 <details><summary data-ru="А как быстро обрабатывается ввод?">How fast is typing in BetterTextEdit?</summary>
 <p data-ru="В отдельном тесте BetterTextEdit 2.0.0 обработка вставки текста занимала 0,71 мс в TXT размером 1 МиБ и 2,46 мс в Markdown размером 100 КиБ. Это медианы 45 и 90 вставок в начале, середине и конце документа без вывода окна на экран.">In a separate BetterTextEdit 2.0.0 test, inserting text took 0.71 ms in a 1 MiB TXT file and 2.46 ms in a 100 KiB Markdown file. These are medians of 45 and 90 insertions at the beginning, middle and end of a document with no visible window.</p>
-<a href="performance-100.json" download>BetterTextEdit 2.0.0 · Build 100 · JSON ↓</a>
+<a href="performance-100.json" data-ru="BetterTextEdit 2.0.0 · Сборка 100 · JSON ↓" download>BetterTextEdit 2.0.0 · Build 100 · JSON ↓</a>
 <p data-ru="Тест измеряет работу редактора без задержки клавиатуры и экрана. Напрямую с TextEdit скорость не сравнивали.">This measures editor processing, excluding keyboard and display latency. We did not benchmark TextEdit alongside it.</p>
 </details>
 </div></section>
@@ -171,7 +171,7 @@
 </section>
 <section id="install">
 <h2 data-ru="Скачай BetterTextEdit бесплатно">Get BetterTextEdit for free</h2>
-<span id="available" class="eyebrow">2.0.0 (build 100) · Apple silicon · macOS 26+</span>
+<span id="available" class="eyebrow" data-ru="2.0.0 (сборка 100) · Apple silicon · macOS 26+">2.0.0 (build 100) · Apple silicon · macOS 26+</span>
 <div class="links">
 <div class="packages"><a class="primary" href="https://github.com/fskir/BetterTextEdit/releases/download/v2.0.0/BetterTextEdit-2.0.0-arm64.dmg" data-ru="Скачать DMG ↓">Download DMG ↓</a><a class="zip" href="https://github.com/fskir/BetterTextEdit/releases/download/v2.0.0/BetterTextEdit-2.0.0-arm64.zip">ZIP ↓</a></div>
 <a class="secondary" href="https://github.com/fskir/BetterTextEdit#build-locally" data-ru="Собрать из исходников ↗">Build from source ↗</a>
@@ -202,6 +202,9 @@ bettertextedit</pre>
 <a class="secondary" target="_blank" rel="noopener noreferrer" href="https://app.lava.top/products/f3ed4dc3-9516-4c74-95ef-7a4dbd3b09ba/4ddd2ecc-1528-47ee-b17a-31faf78cc036?currency=RUB&amp;domainId=6811dc00-8c9d-4ffd-b1d3-6002f0016e93&amp;domainName=fskir.github.io">RUB ↗</a>
 </div>
 </section>
+<aside class="site-notes ru-only" id="memory-note" tabindex="-1" aria-label="Условия сравнения памяти">
+* По результатам внутреннего теста разработчика на одном Mac с чипом Apple M3, 16 ГиБ памяти и macOS 27.0.1. BetterTextEdit 2.0.0 (сборка 100) и TextEdit 1.21 по очереди открывали одни и те же 10 TXT-файлов по 200 строк без восстановления предыдущей сессии. Через 5 секунд после запуска измеряли фактическое потребление памяти (Physical Footprint). Медиана трёх замеров составила 49,44 МиБ у BetterTextEdit и 94,91 МиБ у TextEdit. Разница относительно TextEdit — 47,91%, округлённо 48%. При открытии одного файла результат был обратным — 35,31 и 33,17 МиБ соответственно. На других устройствах и с другими файлами результаты могут отличаться. <a href="memory.csv?v=200100" download>Скачать результаты замеров (CSV)</a>.
+</aside>
 </main>
-<footer><a href="https://github.com/fskir/BetterTextEdit">GitHub ↗</a><span>© 2026 Kirill Grablin</span><a href="https://github.com/fskir/BetterTextEdit/blob/main/CHANGELOG.md" data-ru="История версий ↗">Changelog ↗</a><a href="https://github.com/fskir/BetterTextEdit/blob/main/LICENSING.md" data-ru="Лицензия ↗">License ↗</a><a href="#top" data-ru="Наверх ↑">Top ↑</a></footer>
+<footer><a href="https://github.com/fskir/BetterTextEdit">GitHub ↗</a><span data-ru="© 2026 Кирилл Граблин">© 2026 Kirill Grablin</span><a href="https://github.com/fskir/BetterTextEdit/blob/main/CHANGELOG.md" data-ru="История версий ↗">Changelog ↗</a><a href="https://github.com/fskir/BetterTextEdit/blob/main/LICENSING.md" data-ru="Лицензия ↗">License ↗</a><a href="#top" data-ru="Наверх ↑">Top ↑</a><span class="owner ru-only">Владелец сайта — ИП Граблин Кирилл Владимирович · ИНН 741207373735</span></footer>
 </body></html>

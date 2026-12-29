@@ -244,3 +244,11 @@ h1,h2,h3,.row p,summary,.tabs button,.links a{overflow-wrap:anywhere}
 #install .secondary{font-size:15px;padding-inline:18px}
 #install details h3{margin:22px 0 0;font-size:17px}
 #install details p{overflow-wrap:anywhere}
+
+html:lang(ru) .other-locales,html:not(:lang(ru)) .ru-only{display:none}
+.result-note{white-space:nowrap}
+.result-note sup{font-size:.6em;vertical-align:super;line-height:0}
+.result-note a:hover{text-decoration:underline}
+.site-notes{width:var(--width);margin:0 auto 24px;color:var(--dim);font-size:13px;line-height:1.55;scroll-margin-top:24px}
+.site-notes a{text-decoration:underline;text-underline-offset:3px}
+footer .owner{flex-basis:100%;font-size:13px}
