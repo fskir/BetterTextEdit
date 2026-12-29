@@ -1,0 +1,174 @@
+{
+  "version": "2.0.0",
+  "build": 100,
+  "host": "Apple M3, 16 GiB, macOS 27.0.1",
+  "method": "scripts/perf_check.py; milliseconds, MiB, idle percent of one core. Published typing values from run 2.",
+  "runs": [
+    {
+      "one": {
+        "value": 39.782257080078125,
+        "reference": 32.92285919189453,
+        "delta": 6.859397888183594,
+        "percent": 20.834757540962144,
+        "limit": 35,
+        "margin": -4.782257080078125,
+        "status": "FAIL"
+      },
+      "ten": {
+        "value": 53.90730285644531,
+        "reference": 52.391632080078125,
+        "delta": 1.5156707763671875,
+        "percent": 2.8929634680029754,
+        "limit": 60,
+        "margin": 6.0926971435546875,
+        "status": "OK"
+      },
+      "idle": {
+        "value": 0.0347,
+        "reference": 0.0438,
+        "delta": -0.009099999999999997,
+        "percent": -20.77625570776255,
+        "limit": 0.1,
+        "margin": 0.0653,
+        "status": "OK"
+      },
+      "ready": {
+        "value": 927.591,
+        "reference": 429.421,
+        "delta": 498.17,
+        "percent": 116.00969677775423,
+        "limit": 400,
+        "margin": -527.591,
+        "status": "FAIL"
+      },
+      "txt": {
+        "value": 0.701,
+        "reference": 0.671,
+        "delta": 0.029999999999999916,
+        "percent": 4.470938897168392,
+        "limit": 1,
+        "margin": 0.29900000000000004,
+        "status": "OK"
+      },
+      "md": {
+        "value": 2.489,
+        "reference": 1.9765000000000001,
+        "delta": 0.5124999999999997,
+        "percent": 25.929673665570437,
+        "limit": 3,
+        "margin": 0.5110000000000001,
+        "status": "OK"
+      },
+      "scroll": {
+        "value": 16.2,
+        "reference": 14.631,
+        "delta": 1.568999999999999,
+        "percent": 10.723805618207908,
+        "limit": 16.67,
+        "margin": 0.4700000000000024,
+        "status": "OK"
+      },
+      "rss": {
+        "value": 118.453125,
+        "reference": 113.53125,
+        "delta": 4.921875,
+        "percent": 4.335260115606936,
+        "limit": null,
+        "margin": null,
+        "status": "INFO"
+      },
+      "rss10": {
+        "value": 133.0625,
+        "reference": 134.671875,
+        "delta": -1.609375,
+        "percent": -1.1950342267084348,
+        "limit": null,
+        "margin": null,
+        "status": "INFO"
+      }
+    },
+    {
+      "one": {
+        "value": 39.719757080078125,
+        "reference": 32.92285919189453,
+        "delta": 6.796897888183594,
+        "percent": 20.64491983690457,
+        "limit": 35,
+        "margin": -4.719757080078125,
+        "status": "FAIL"
+      },
+      "ten": {
+        "value": 53.907325744628906,
+        "reference": 52.391632080078125,
+        "delta": 1.5156936645507812,
+        "percent": 2.8930071547191263,
+        "limit": 60,
+        "margin": 6.092674255371094,
+        "status": "OK"
+      },
+      "idle": {
+        "value": 0.0315,
+        "reference": 0.0438,
+        "delta": -0.012299999999999998,
+        "percent": -28.082191780821912,
+        "limit": 0.1,
+        "margin": 0.0685,
+        "status": "OK"
+      },
+      "ready": {
+        "value": 901.624,
+        "reference": 429.421,
+        "delta": 472.20300000000003,
+        "percent": 109.96271724019087,
+        "limit": 400,
+        "margin": -501.624,
+        "status": "FAIL"
+      },
+      "txt": {
+        "value": 0.707,
+        "reference": 0.671,
+        "delta": 0.03599999999999992,
+        "percent": 5.365126676602074,
+        "limit": 1,
+        "margin": 0.29300000000000004,
+        "status": "OK"
+      },
+      "md": {
+        "value": 2.46,
+        "reference": 1.9765000000000001,
+        "delta": 0.4834999999999998,
+        "percent": 24.46243359473816,
+        "limit": 3,
+        "margin": 0.54,
+        "status": "OK"
+      },
+      "scroll": {
+        "value": 16.962,
+        "reference": 14.631,
+        "delta": 2.3309999999999995,
+        "percent": 15.931925363953248,
+        "limit": 16.67,
+        "margin": -0.29199999999999804,
+        "status": "FAIL"
+      },
+      "rss": {
+        "value": 118.28125,
+        "reference": 113.53125,
+        "delta": 4.75,
+        "percent": 4.183870079823837,
+        "limit": null,
+        "margin": null,
+        "status": "INFO"
+      },
+      "rss10": {
+        "value": 133.078125,
+        "reference": 134.671875,
+        "delta": -1.59375,
+        "percent": -1.183431952662722,
+        "limit": null,
+        "margin": null,
+        "status": "INFO"
+      }
+    }
+  ]
+}

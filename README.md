@@ -19,7 +19,7 @@
 > [!IMPORTANT]
 > Downloads are ad hoc signed and **not notarized by Apple**. Gatekeeper may block the app. You can [build locally](#build-locally) or use the Homebrew source formula.
 
-![Field notes in visual Markdown mode with dark appearance](docs/images/markdown.png)
+![A weekend by the sea in visual Markdown mode with dark appearance](docs/images/2.0/en/markdown.png)
 
 BetterTextEdit is a native macOS editor for notes, plain text and Markdown.
 Press **⌘⇧M** to switch between formatted text and the underlying Markdown in the same window.
@@ -28,7 +28,7 @@ The file stays readable in other editors.
 <details>
 <summary><strong>See the same note in source mode</strong> · Light appearance with line numbers</summary>
 
-![The Markdown source for Field notes](docs/images/source.png)
+![The Markdown source for A weekend by the sea](docs/images/2.0/en/source.png)
 
 </details>
 
@@ -78,7 +78,7 @@ Replace All applies directly by default. Enable replacement previews in Settings
 <details>
 <summary><strong>Settings</strong> · Language, appearance, tabs and document defaults</summary>
 
-<img src="docs/images/settings.png" alt="General and editor preferences" width="510">
+<img src="docs/images/2.0/en/settings.png" alt="General and editor preferences" width="510">
 
 </details>
 

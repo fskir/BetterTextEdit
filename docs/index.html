@@ -17,10 +17,10 @@
 <meta property="og:image:height" content="630">
 <link rel="icon" href="images/icon.png">
 <link rel="preload" href="fonts/golos.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=201">
-<script defer src="languages.js?v=201"></script>
-<script defer src="site.js?v=201"></script>
-<script defer src="editor.js?v=201"></script>
+<link rel="stylesheet" href="style.css?v=200100">
+<script defer src="languages.js?v=200100"></script>
+<script defer src="site.js?v=200100"></script>
+<script defer src="editor.js?v=200100"></script>
 </head>
 <body id="top">
 <header>
@@ -98,9 +98,9 @@
 <p class="build-note" data-ru="Вкладки помещаются в одну строку с кнопками окна. Классический вид можно вернуть в настройках.">Tabs sit beside the window controls. Switch back to the classic layout in Settings.</p>
 <div hidden class="tabs"><button aria-pressed="true" data-view="markdown">Markdown</button><button aria-pressed="false" data-view="source" data-ru="Исходник">Source</button><button aria-pressed="false" data-view="settings" data-ru="Настройки">Settings</button></div>
 <div class="stage">
-<a href="images/markdown.png"><img loading="lazy" src="images/markdown.png" alt="Formatted Markdown note with compact document tabs in the title bar" data-alt="Оформленная заметка Markdown с компактными вкладками в заголовке окна"></a>
-<a hidden href="images/source.png"><img loading="lazy" src="images/source.png" alt="The same note with Markdown syntax and line numbers" data-alt="Та же заметка в виде исходника Markdown с компактными вкладками"></a>
-<a hidden href="images/settings.png"><img loading="lazy" src="images/settings.png" alt="Settings for compact or classic document tabs and the space beside the add button" data-alt="Настройки вида вкладок и свободного места справа от кнопки добавления"></a>
+<a href="images/2.0/en/markdown.png"><img loading="lazy" src="images/2.0/en/markdown.png" alt="Formatted Markdown note with compact document tabs in the title bar" data-alt="Оформленная заметка Markdown с компактными вкладками в заголовке окна"></a>
+<a hidden href="images/2.0/en/source.png"><img loading="lazy" src="images/2.0/en/source.png" alt="The same note with Markdown syntax and line numbers" data-alt="Та же заметка в виде исходника Markdown с компактными вкладками"></a>
+<a hidden href="images/2.0/en/settings.png"><img loading="lazy" src="images/2.0/en/settings.png" alt="Settings for compact or classic document tabs and the space beside the add button" data-alt="Настройки вида вкладок и свободного места справа от кнопки добавления"></a>
 </div>
 <p aria-live="polite"></p>
 </section>
@@ -141,7 +141,8 @@
 <a href="memory.csv" download data-ru="Все 12 замеров в CSV ↓">Download all 12 measurements ↓</a>
 </details>
 <details><summary data-ru="А как быстро обрабатывается ввод?">How fast is typing in BetterTextEdit?</summary>
-<p data-ru="В отдельном тесте BetterTextEdit 1.0.0 обработка вставки текста занимала 0,62 мс в TXT размером 1 МиБ и 2,02 мс в Markdown размером 100 КиБ. Это медианы 45 и 90 вставок в начале, середине и конце документа без вывода окна на экран.">In a separate BetterTextEdit 1.0.0 test, inserting text took 0.62 ms in a 1 MiB TXT file and 2.02 ms in a 100 KiB Markdown file. These are medians of 45 and 90 insertions at the beginning, middle and end of a document with no visible window.</p>
+<p data-ru="В отдельном тесте BetterTextEdit 2.0.0 обработка вставки текста занимала 0,71 мс в TXT размером 1 МиБ и 2,46 мс в Markdown размером 100 КиБ. Это медианы 45 и 90 вставок в начале, середине и конце документа без вывода окна на экран.">In a separate BetterTextEdit 2.0.0 test, inserting text took 0.71 ms in a 1 MiB TXT file and 2.46 ms in a 100 KiB Markdown file. These are medians of 45 and 90 insertions at the beginning, middle and end of a document with no visible window.</p>
+<a href="performance-100.json" download>BetterTextEdit 2.0.0 · Build 100 · JSON ↓</a>
 <p data-ru="Тест измеряет работу редактора без задержки клавиатуры и экрана. Напрямую с TextEdit скорость не сравнивали.">This measures editor processing, excluding keyboard and display latency. We did not benchmark TextEdit alongside it.</p>
 </details>
 </div></section>
@@ -168,7 +169,7 @@
 </div>
 </section>
 <section id="install">
-<span id="available" class="eyebrow" data-ru="Доступна версия 1.0.0 · Загрузки 2.0.0 появятся после публикации на GitHub">Available now: 1.0.0 · 2.0.0 downloads will appear when published on GitHub</span>
+<span id="available" class="eyebrow">BetterTextEdit 2.0.0 · Build 100</span>
 <h2 data-ru="Скачай BetterTextEdit бесплатно">Get BetterTextEdit for free</h2>
 <p data-ru="Для Mac с чипом Apple и macOS 26 или новее. Открой DMG и перетащи BetterTextEdit в «Программы».">For Apple silicon Macs running macOS 26 or later. Open the DMG and drag BetterTextEdit to Applications.</p>
 <div class="share" hidden>
@@ -177,8 +178,8 @@
 <span role="status"></span>
 </div>
 <p class="notice" data-ru="У приложения локальная подпись без нотарификации Apple. macOS может заблокировать запуск. В этом случае можно собрать приложение из исходников.">The app is ad hoc signed and has not been notarized by Apple. macOS may block it. You can build from source instead.</p>
-<div class="links"><a class="primary" href="https://github.com/fskir/BetterTextEdit/releases/download/v1.0.0/BetterTextEdit-1.0.0-arm64.dmg" data-ru="Скачать DMG ↓">Download DMG ↓</a><a href="https://github.com/fskir/BetterTextEdit/releases/download/v1.0.0/BetterTextEdit-1.0.0-arm64.zip">ZIP ↓</a><a href="https://github.com/fskir/BetterTextEdit#build-locally" data-ru="Собрать самому ↗">Build locally ↗</a></div>
-<a class="release" href="https://github.com/fskir/BetterTextEdit/releases/tag/v1.0.0" data-ru="Версия 1.0.0 и контрольные суммы ↗">Release 1.0.0 and checksums ↗</a>
+<div class="links"><a class="primary" href="https://github.com/fskir/BetterTextEdit/releases/download/v2.0.0/BetterTextEdit-2.0.0-arm64.dmg" data-ru="Скачать DMG ↓">Download DMG ↓</a><a href="https://github.com/fskir/BetterTextEdit/releases/download/v2.0.0/BetterTextEdit-2.0.0-arm64.zip">ZIP ↓</a><a href="https://github.com/fskir/BetterTextEdit#build-locally" data-ru="Собрать самому ↗">Build locally ↗</a></div>
+<a class="release" href="https://github.com/fskir/BetterTextEdit/releases/tag/v2.0.0" data-ru="Версия 2.0.0 и контрольные суммы ↗">Release 2.0.0 and checksums ↗</a>
 <details><summary data-ru="Как установить через Homebrew?">How do I install with Homebrew?</summary>
 <p data-ru="Добавь репозиторий и собери приложение локально.">Add the project tap and build locally.</p>
 <pre>brew tap fskir/bettertextedit https://github.com/fskir/BetterTextEdit.git

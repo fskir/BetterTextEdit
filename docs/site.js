@@ -22,23 +22,21 @@ const texts = [...document.querySelectorAll('[data-ru],[data-label],[data-alt]')
   const prop = el.dataset.label ? 'ariaLabel' : el.dataset.alt ? 'alt' : 'textContent';
   return {el,prop,en:el[prop],ru:el.dataset.ru || el.dataset.label || el.dataset.alt};
 });
-let available = '1.0.0';
 function localText(en, ru) {
   if (root.lang === 'ru') return ru;
   return siteTranslations[en]?.[siteLocales.indexOf(root.lang)] ?? en;
 }
-function renderDownloads() {
-  const link = texts.find(t => t.el.matches('.release'));
-  link.el.textContent = localText(link.en,link.ru).replace('1.0.0',available);
-  if (available !== '1.0.0') document.querySelector('#available').textContent = 'BetterTextEdit ' + available;
-}
 function translate(code) {
   root.lang = lang.value = code;
+  slides.forEach((link, index) => {
+    const url = 'images/2.0/' + code + '/' + buttons[index].dataset.view + '.png';
+    link.href = url;
+    link.querySelector('img').src = url;
+  });
   document.getElementById('locale-code').textContent = code.split('-')[0].toUpperCase() + ' ▾';
   texts.forEach(t => t.el[t.prop] = localText(t.en,t.ru));
   document.title = 'BetterTextEdit 2.0.0 — ' + document.querySelector('h1').textContent.trim();
   document.querySelector('meta[name=description]').content = document.querySelector('.hero p').textContent;
-  renderDownloads();
   show(slide);
   document.dispatchEvent(new Event('languagechange'));
 }
@@ -119,25 +117,3 @@ share.querySelector('button').onclick = async () => {
   }
 };
 document.addEventListener('languagechange', () => { feedback.textContent = ''; });
-
-// Keep the working static links until both public Apple silicon assets exist.
-async function updateDownloads() {
-  const repo = 'fskir/BetterTextEdit';
-  const response = await fetch('https://api.github.com/repos/' + repo + '/releases/latest',
-    {credentials:'omit', referrerPolicy:'no-referrer'});
-  if (!response.ok) return;
-  const release = await response.json();
-  if (release.tag_name !== 'v2.0.0' || release.draft || release.prerelease) return;
-  const base = 'https://github.com/' + repo + '/releases/';
-  const urls = ['dmg','zip'].map(ext => release.assets.find(a =>
-    a.state === 'uploaded' && a.size > 0 && a.browser_download_url.startsWith(base + 'download/v2.0.0/') &&
-    /^BetterTextEdit.*\./i.test(a.name) && !/intel|x86/i.test(a.name) && a.name.toLowerCase().endsWith('.' + ext)
-  )?.browser_download_url);
-  if (!urls.every(Boolean)) return;
-  document.querySelectorAll('#install .links a[href*="/download/"]').forEach((a,i) => a.href = urls[i]);
-  const releaseLink = document.querySelector('#install .release');
-  releaseLink.href = base + 'tag/v2.0.0';
-  available = '2.0.0';
-  renderDownloads();
-}
-updateDownloads().catch(() => {});

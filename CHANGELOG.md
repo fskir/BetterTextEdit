@@ -2,8 +2,8 @@
 
 | Channel | Version | Scope |
 | --- | --- | --- |
-| Local development | **2.0.0 · Build 100** | Refined |
-| [Public release](https://github.com/fskir/BetterTextEdit/releases/tag/v1.0.0) | **1.0.0 · Build 49** | First published BetterTextEdit release |
+| [Public release](https://github.com/fskir/BetterTextEdit/releases/tag/v2.0.0) | **2.0.0 · Build 100** | Refined |
+| [Previous release](https://github.com/fskir/BetterTextEdit/releases/tag/v1.0.0) | **1.0.0 · Build 49** | First published BetterTextEdit release |
 
 Build numbers identify successive builds within a version. Builds 1–47 used the CoolTextEdit name. Some early experiments shared a build number. The entries below describe the main milestones.
 
