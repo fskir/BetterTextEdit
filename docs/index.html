@@ -18,7 +18,7 @@
 <link rel="icon" href="images/icon.png">
 <link rel="preload" href="fonts/golos.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=200100">
-<script defer src="languages.js?v=200100"></script>
+<script defer src="languages.js?v=200101"></script>
 <script defer src="site.js?v=200100"></script>
 <script defer src="editor.js?v=200100"></script>
 </head>
@@ -126,19 +126,19 @@
 <p data-ru="В трёх из четырёх проверок обзор вкладок возвращал в оперативную память 18 графических буферов общим объёмом около 1,15 ГиБ. Их происхождение установить не удалось. Я подготовил отчёт для Apple. Воспроизводится ли пик при новом запуске, неизвестно.">In three of four checks, opening Tab Overview brought 18 graphics buffers totalling about 1.15 GiB back into RAM. I prepared a report for Apple. What originally allocated those buffers remains unknown. Whether a fresh session would reach the same peak is unknown.</p>
 </details></div>
 <div class="benchmark">
-<span class="eyebrow" data-ru="BetterTextEdit 1.0.0 и TextEdit · тест на одном Mac">BetterTextEdit 1.0.0 vs. TextEdit on the same Mac</span>
-<h2><strong data-ru="На 45% меньше">45% less</strong> <span data-ru="памяти при открытии десяти файлов">memory opening ten files</span></h2>
+<span class="eyebrow" data-ru="BetterTextEdit 2.0.0 и TextEdit · тест на одном Mac">BetterTextEdit 2.0.0 vs. TextEdit on the same Mac</span>
+<h2><strong data-ru="На 48% меньше">48% less</strong> <span data-ru="памяти при открытии десяти файлов">memory opening ten files</span></h2>
 <p data-ru="Мы запустили оба редактора с одними и теми же десятью файлами. BetterTextEdit читает их все, но создаёт поле редактирования для фоновой вкладки только при переходе к ней.">We launched each app with the same ten files. BetterTextEdit reads them all but waits until you select a background tab to build its editing view.</p>
 <figure>
 <figcaption data-ru="Physical footprint · 10 TXT-файлов · через 5 секунд">Physical footprint · 10 TXT files · after 5 seconds</figcaption>
-<div class="measure">BetterTextEdit<span class="track"><i style="--size:55.24%"></i></span><b data-ru="52,45 МиБ">52.45 MiB</b></div>
-<div class="measure">TextEdit<span class="track"><i style="--size:100%"></i></span><b data-ru="94,95 МиБ">94.95 MiB</b></div>
+<div class="measure">BetterTextEdit<span class="track"><i style="--size:52.09%"></i></span><b data-ru="49,44 МиБ">49.44 MiB</b></div>
+<div class="measure">TextEdit<span class="track"><i style="--size:100%"></i></span><b data-ru="94,91 МиБ">94.91 MiB</b></div>
 </figure>
 <details><summary data-ru="Как измеряли и что с одним файлом?">How did we test? What about one file?</summary>
-<p data-ru="На одном Mac с Apple M3, 16 ГиБ памяти и macOS 27.0.1 мы по очереди запускали BetterTextEdit 1.0.0 (сборка 49) и TextEdit 1.21 с текущими настройками. Каждый редактор открывал одни и те же TXT-файлы по 200 строк с латиницей и кириллицей. До замера вкладки не переключали.">We alternated fresh launches of BetterTextEdit 1.0.0 (Build 49) and TextEdit 1.21 on one Apple M3 Mac with 16 GiB of memory running macOS 27.0.1. Both used their existing settings and opened the same TXT files, each with 200 lines of Latin and Cyrillic text. We did not switch tabs before measuring.</p>
-<p data-ru="На графике — медиана трёх замеров physical footprint через 5 секунд после запуска. С одним файлом получили 33,81 МиБ у BetterTextEdit и 46,14 МиБ у TextEdit, причём у TextEdit разброс составил от 32,95 до 46,34 МиБ.">The chart shows median physical footprint five seconds after launch across three runs. With one file, medians were 33.81 MiB for BetterTextEdit and 46.14 MiB for TextEdit. TextEdit varied from 32.95 to 46.34 MiB.</p>
-<p data-ru="Другая метрика, объём резидентной памяти (RSS), включает общие страницы. С одним файлом RSS был выше у BetterTextEdit (116,83 против 84,67 МиБ). Скорость запуска и ввода в этом сравнении не измеряли.">Resident size (RSS) includes shared pages. With one file, BetterTextEdit had higher median RSS (116.83 vs. 84.67 MiB). This comparison did not measure launch or typing speed.</p>
-<a href="memory.csv" download data-ru="Все 12 замеров в CSV ↓">Download all 12 measurements ↓</a>
+<p data-ru="На одном Mac с Apple M3, 16 ГиБ памяти и macOS 27.0.1 мы по очереди запускали BetterTextEdit 2.0.0 (сборка 100) и TextEdit 1.21 без восстановления сессии. Каждый редактор открывал одни и те же TXT-файлы по 200 строк с латиницей и кириллицей. До замера вкладки не переключали.">We alternated fresh launches of BetterTextEdit 2.0.0 (Build 100) and TextEdit 1.21 on one Apple M3 Mac with 16 GiB of memory running macOS 27.0.1. With session restoration off, both opened the same TXT files, each with 200 lines of Latin and Cyrillic text. We did not switch tabs before measuring.</p>
+<p data-ru="На графике — медиана трёх замеров physical footprint через 5 секунд после запуска. С одним файлом получили 35,31 МиБ у BetterTextEdit и 33,17 МиБ у TextEdit, причём у TextEdit разброс составил от 33,11 до 33,39 МиБ.">The chart shows median physical footprint five seconds after launch across three runs. With one file, medians were 35.31 MiB for BetterTextEdit and 33.17 MiB for TextEdit. TextEdit varied from 33.11 to 33.39 MiB.</p>
+<p data-ru="Другая метрика, объём резидентной памяти (RSS), включает общие страницы. С одним файлом RSS был выше у BetterTextEdit (110,58 против 77,12 МиБ). Скорость запуска и ввода в этом сравнении не измеряли.">Resident size (RSS) includes shared pages. With one file, BetterTextEdit had higher median RSS (110.58 vs. 77.12 MiB). This comparison did not measure launch or typing speed.</p>
+<a href="memory.csv?v=200100" download data-ru="Все 12 замеров в CSV ↓">Download all 12 measurements ↓</a>
 </details>
 <details><summary data-ru="А как быстро обрабатывается ввод?">How fast is typing in BetterTextEdit?</summary>
 <p data-ru="В отдельном тесте BetterTextEdit 2.0.0 обработка вставки текста занимала 0,71 мс в TXT размером 1 МиБ и 2,46 мс в Markdown размером 100 КиБ. Это медианы 45 и 90 вставок в начале, середине и конце документа без вывода окна на экран.">In a separate BetterTextEdit 2.0.0 test, inserting text took 0.71 ms in a 1 MiB TXT file and 2.46 ms in a 100 KiB Markdown file. These are medians of 45 and 90 insertions at the beginning, middle and end of a document with no visible window.</p>
