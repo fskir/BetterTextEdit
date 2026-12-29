@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BetterTextEdit — Plain text and Markdown editor for Mac</title>
-<meta name="description" content="Write notes, organize lists and edit Markdown in a lightweight Mac app. Switch between formatted text and source in one file. Free, with no account or subscription.">
+<title>BetterTextEdit 2.0.0 — An everyday text editor for Mac</title>
+<meta name="description" content="A familiar Mac text editor for notes, lists and Markdown. Restore drafts, compare versions and combine text files from Finder. Try it in your browser.">
 <link rel="canonical" href="https://fskir.github.io/BetterTextEdit/">
-<meta property="og:title" content="BetterTextEdit — The power of plain text">
-<meta property="og:description" content="A free Mac editor for plain text and Markdown. Turn a quick note into a polished draft and keep it in a simple text file. Try it in your browser.">
+<meta property="og:title" content="BetterTextEdit 2.0.0 — Feels familiar. Does more.">
+<meta property="og:description" content="A familiar Mac text editor for notes, lists and Markdown. Restore drafts, compare versions and combine text files from Finder. Try it in your browser.">
 <meta property="og:url" content="https://fskir.github.io/BetterTextEdit/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -17,9 +17,10 @@
 <meta property="og:image:height" content="630">
 <link rel="icon" href="images/icon.png">
 <link rel="preload" href="fonts/golos.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
-<script defer src="site.js"></script>
-<script defer src="editor.js"></script>
+<link rel="stylesheet" href="style.css?v=201">
+<script defer src="languages.js?v=201"></script>
+<script defer src="site.js?v=201"></script>
+<script defer src="editor.js?v=201"></script>
 </head>
 <body id="top">
 <header>
@@ -31,7 +32,12 @@
 <a href="#faq" data-ru="Вопросы">FAQ</a>
 </nav>
 <div class="controls">
-<button hidden id="lang" aria-label="На русском" data-label="In English">RU</button>
+<label class="locale"><span aria-hidden="true" id="locale-code"></span><select hidden id="lang" aria-label="Language" data-label="Язык">
+<option value="en">English</option><option value="ru">Русский</option>
+<option value="es">Español</option><option value="fr">Français</option>
+<option value="de">Deutsch</option><option value="it">Italiano</option>
+<option value="pt-BR">Português (Brasil)</option><option value="zh-Hans">简体中文</option>
+<option value="ja">日本語</option><option value="ko">한국어</option></select></label>
 <button hidden id="theme" aria-label="Switch theme" data-label="Сменить тему"><svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg></button>
 <a class="primary" href="#install" data-ru="Скачать">Download</a>
 <button hidden id="toggle" aria-expanded="false" aria-controls="menu" aria-label="Menu" data-label="Меню"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg></button>
@@ -39,8 +45,9 @@
 </header>
 <main>
 <section class="hero">
-<h1><span data-ru="Сила">The power of</span> <em data-ru="чистого текста">plain text</em></h1>
-<p data-ru="Лёгкий редактор для Mac. Пиши заметки, добавляй заголовки и списки в Markdown. Сохраняй всё в обычном текстовом файле.">A lightweight editor for Mac. Write notes, add headings and lists with Markdown, and keep it all in a simple text file.</p>
+<a class="eyebrow version" href="#new">BetterTextEdit 2.0.0 ↓</a>
+<h1><span data-ru="Всё знакомо.">Feels familiar.</span> <em data-ru="Просто больше возможностей.">Does more.</em></h1>
+<p data-ru="Лёгкий блокнот для Mac в духе TextEdit. Собери список из переписки, поправь сразу несколько строк и завтра вернись к тому же черновику.">An everyday Mac editor that feels like TextEdit. Turn a group chat into a list, edit several lines at once and come back to your draft tomorrow.</p>
 <div class="actions">
 <a class="primary" href="#install"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><span data-ru="Скачать для Mac">Download for Mac</span></a>
 <a class="secondary" href="#demo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 4 13 8-13 8Z"/></svg><span data-ru="Попробовать">Try live demo</span></a>
@@ -78,10 +85,17 @@
 </div>
 <small data-ru="Мини-версия в браузере. Текст никуда не отправляется. Сохрани его до перезагрузки страницы.">Browser demo. Your text stays on this device. Save it before reloading.</small>
 </section>
+<section class="life" id="new">
+<h2 data-ru="Что нового в 2.0.0">What’s new in 2.0.0</h2>
+<div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h8l2 3h10v12H2Z M7 14h10m-10 3h6"/></svg><h3 data-ru="Собери один документ в Finder">Bring files together in Finder</h3><p data-ru="Выдели несколько текстовых файлов и выбери «Службы → Объединить текстовые файлы». Весь текст откроется в новой вкладке. Оригиналы останутся на месте.">Select text files and choose Services → Merge Text Files. Read them in one new tab while the originals stay untouched.</p></div>
+<div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h14v5M3 4v16h7m2-1 1-4 7-7 3 3-7 7Z"/></svg><h3 data-ru="Отредактируй текст в другом приложении">Polish a reply before you send it</h3><p data-ru="Выдели текст письма и вызови «Быструю правку» через службы macOS. Верни исправленный текст без форматирования в то же поле, если приложение поддерживает службы.">Select a paragraph in an app that supports macOS Services. Open Quick Edit and send your changes back as plain text.</p></div>
+<div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4Z M4 9h16m-9 0V4M8 14h8"/></svg><h3 data-ru="Вернись к открытым вкладкам">Pick up where you left off</h3><p data-ru="При следующем запуске вернутся вкладки и позиция курсора. В настройках можно включить или отключить восстановление локальных черновиков.">Resume with your tabs and cursor in place. Choose whether to restore unsaved drafts stored on your Mac.</p></div>
+<div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h10l5 5v15H5ZM14 2v6h6M8 15l3 3 6-6"/></svg><h3 data-ru="Выбери, что открывать двойным щелчком">Choose what opens with a double-click</h3><p data-ru="Открывай TXT, Markdown и JSON в BetterTextEdit, а HTML оставь браузеру. Настрой каждый формат отдельно. Системный TextEdit останется на Mac.">Open TXT, Markdown and JSON in BetterTextEdit and keep HTML in your browser. Choose each format separately. Apple TextEdit stays on your Mac.</p></div>
+</section>
 <section class="demo" id="markdown" aria-label="Screenshots" data-label="Снимки экрана">
 <h2 data-ru="Одна заметка. Два режима.">One note. Two ways to write.</h2>
 <p class="intro" data-ru="Пиши прямо в оформленном тексте. Нажми ⌘⇧M, чтобы перейти к разметке Markdown. Все правки остаются в одном файле .md. Его можно открыть в любом текстовом редакторе.">Edit the formatted note directly. Press ⌘⇧M to work with the Markdown source. Every change goes into the same .md file, ready to open in any text editor.</p>
-<p class="build-note" data-ru="На скриншотах — компактные вкладки из версии в разработке. Для скачивания доступна версия 1.0.0.">Screenshots show compact tabs in the development build. Version 1.0.0 is available to download.</p>
+<p class="build-note" data-ru="Вкладки помещаются в одну строку с кнопками окна. Классический вид можно вернуть в настройках.">Tabs sit beside the window controls. Switch back to the classic layout in Settings.</p>
 <div hidden class="tabs"><button aria-pressed="true" data-view="markdown">Markdown</button><button aria-pressed="false" data-view="source" data-ru="Исходник">Source</button><button aria-pressed="false" data-view="settings" data-ru="Настройки">Settings</button></div>
 <div class="stage">
 <a href="images/markdown.png"><img loading="lazy" src="images/markdown.png" alt="Formatted Markdown note with compact document tabs in the title bar" data-alt="Оформленная заметка Markdown с компактными вкладками в заголовке окна"></a>
@@ -112,7 +126,7 @@
 <p data-ru="В трёх из четырёх проверок обзор вкладок возвращал в оперативную память 18 графических буферов общим объёмом около 1,15 ГиБ. Их происхождение установить не удалось. Я подготовил отчёт для Apple. Воспроизводится ли пик при новом запуске, неизвестно.">In three of four checks, opening Tab Overview brought 18 graphics buffers totalling about 1.15 GiB back into RAM. I prepared a report for Apple. What originally allocated those buffers remains unknown. Whether a fresh session would reach the same peak is unknown.</p>
 </details></div>
 <div class="benchmark">
-<span class="eyebrow" data-ru="BetterTextEdit и TextEdit · тест на одном Mac">BetterTextEdit vs. TextEdit on the same Mac</span>
+<span class="eyebrow" data-ru="BetterTextEdit 1.0.0 и TextEdit · тест на одном Mac">BetterTextEdit 1.0.0 vs. TextEdit on the same Mac</span>
 <h2><strong data-ru="На 45% меньше">45% less</strong> <span data-ru="памяти при открытии десяти файлов">memory opening ten files</span></h2>
 <p data-ru="Мы запустили оба редактора с одними и теми же десятью файлами. BetterTextEdit читает их все, но создаёт поле редактирования для фоновой вкладки только при переходе к ней.">We launched each app with the same ten files. BetterTextEdit reads them all but waits until you select a background tab to build its editing view.</p>
 <figure>
@@ -136,12 +150,16 @@
 <h2 data-ru="Как начать работу">Getting started</h2>
 <div class="columns">
 <div><h3 data-ru="Заметки и файлы">Notes and files</h3>
-<details><summary data-ru="Что входит в бесплатную версию?">What’s included for free?</summary><p data-ru="Версия 1.0.0 бесплатна. Все функции доступны сразу, без аккаунта, пробного периода и подписки. Код редактора открыт по лицензии MIT.">Version 1.0.0 is free. All features are available without an account, trial or subscription. The editor code is available under MIT.</p></details>
+<details><summary data-ru="Когда выбрать BetterTextEdit, а когда TextEdit?">When should I use BetterTextEdit or Apple TextEdit?</summary>
+<p data-ru="Собираешь список из нескольких сообщений? Вставь текст в BetterTextEdit, убери повторы и отсортируй строки. Для черновика есть счётчик слов и правка сразу в нескольких местах. Если в документе важны вложения и оформление RTF или RTFD, оставь его в TextEdit.">Making a list from several messages? Paste them into BetterTextEdit, remove duplicates and sort the lines. For drafts, count words and edit several places at once. For rich text and attachments in RTF or RTFD, keep using Apple TextEdit.</p></details>
+<details><summary data-ru="Что входит в бесплатную версию?">What’s included for free?</summary><p data-ru="BetterTextEdit бесплатен. Все функции доступны сразу, без аккаунта, пробного периода и подписки. Код редактора открыт по лицензии MIT.">BetterTextEdit is free. All features are available without an account, trial or subscription. The editor code is available under MIT.</p></details>
 <details><summary data-ru="Мне нужно знать Markdown?">Do I need to learn Markdown?</summary><p data-ru="Нет. Пиши в обычном TXT. Если захочешь добавить заголовки или выделить главное, открой файл .md и нажми ⌘⇧M для переключения между разметкой и оформлением.">No. Write in a plain TXT file. For headings or emphasis, open a .md file and press ⌘⇧M to switch between source and formatted text.</p></details>
 <details><summary data-ru="Как открыть свои заметки?">How do I open my existing notes?</summary><p data-ru="В Finder щёлкни правой кнопкой по файлу .txt или .md и выбери «Открыть в программе» → BetterTextEdit. Можно сразу продолжать писать.">Right-click a .txt or .md file in Finder and choose Open With → BetterTextEdit. Pick up right where you left off.</p></details>
 <details><summary data-ru="Куда попадает текст из демо?">Where does my demo text go?</summary><p data-ru="Он обрабатывается в этой вкладке браузера и не отправляется на сервер. До перезагрузки нажми «Сохранить» или «Копировать».">Your text stays in this browser tab and is never sent to a server. Save or copy it before reloading.</p></details>
 </div>
 <div><h3 data-ru="Установка и совместимость">Setup and compatibility</h3>
+<details><summary data-ru="Как пройти знакомство ещё раз?">How do I replay the tour?</summary>
+<p data-ru="В версии 2.0.0 выбери «Справка → Добро пожаловать в BetterTextEdit». Попробуй поднять строку с помощью ⌥↑, продублировать её через ⌘D и отметить задачу в Markdown.">In 2.0.0, choose Help → Welcome to BetterTextEdit. Practise moving a line with ⌥↑, duplicating it with ⌘D and checking off a Markdown task.</p></details>
 <details><summary data-ru="Какие Mac поддерживаются?">Which Macs are supported?</summary><p data-ru="Эта сборка работает только на Mac с чипом Apple и macOS 26 или новее. Проверь чип и версию системы в меню Apple → «Об этом Mac».">This build requires Apple silicon and macOS 26 or later. Check your chip and system version in the Apple menu under About This Mac.</p></details>
 <details><summary data-ru="Почему macOS блокирует запуск?">Why might macOS block the app?</summary><p data-ru="У сборки локальная подпись без нотарификации Apple. Если система блокирует запуск, можно собрать приложение из исходников. Инструкция есть в разделе установки.">This build is ad hoc signed and has not been notarized by Apple. If macOS blocks it, the installation section links to instructions for building from source.</p></details>
 <details><summary data-ru="Как открыть текст в старой кодировке?">How do I open older Cyrillic files?</summary><p data-ru="До первой правки выбери «Файл» → «Открыть в кодировке». Для старых файлов попробуй Windows-1251 или Mac Cyrillic. При сохранении можно перейти на UTF-8.">Before editing, choose File → Reopen with Encoding. Try Windows-1251 or Mac Cyrillic for older files. You can switch to UTF-8 when saving.</p></details>
@@ -150,6 +168,7 @@
 </div>
 </section>
 <section id="install">
+<span id="available" class="eyebrow" data-ru="Доступна версия 1.0.0 · Загрузки 2.0.0 появятся после публикации на GitHub">Available now: 1.0.0 · 2.0.0 downloads will appear when published on GitHub</span>
 <h2 data-ru="Скачай BetterTextEdit бесплатно">Get BetterTextEdit for free</h2>
 <p data-ru="Для Mac с чипом Apple и macOS 26 или новее. Открой DMG и перетащи BetterTextEdit в «Программы».">For Apple silicon Macs running macOS 26 or later. Open the DMG and drag BetterTextEdit to Applications.</p>
 <div class="share" hidden>

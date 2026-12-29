@@ -4,13 +4,12 @@
   const draft = $('draft');
   const files = [...document.querySelectorAll('[data-file]')];
   const actions = ['unique', 'sort', 'clean', 'format'];
-  const ru = () => document.documentElement.lang === 'ru';
-  const t = (en, russian) => ru() ? russian : en;
+  const t = localText;
   const examples = {
     list: () => t('Camera\nRain jacket\nSpare    battery\nCamera\nTrain tickets\nRain jacket',
                   'Фотоаппарат\nДождевик\nЗапасной    аккумулятор\nФотоаппарат\nБилеты на поезд\nДождевик'),
-    note: () => t('# Weekend at Lake Tahoe\n\n**Saturday, 7:30 am** — Meet at the trailhead.\n\n- Pack coffee and a map\n- Hike to Eagle Falls\n- Watch the sunset at the lake',
-                  '# Выходные на озере Тахо\n\n**Суббота, 7:30** — встречаемся у начала тропы.\n\n- Взять кофе и карту\n- Дойти до водопада\n- Встретить закат у озера'),
+    note: () => t('# Weekend at Lake Tahoe\n\n**Saturday, 7:30 am** — Meet at the trailhead.\n\n- [ ] Pack coffee and a map\n- [ ] Hike to Eagle Falls\n- [ ] Watch the sunset at the lake',
+                  '# Выходные на озере Тахо\n\n**Суббота, 7:30** — встречаемся у начала тропы.\n\n- [ ] Взять кофе и карту\n- [ ] Дойти до водопада\n- [ ] Встретить закат у озера'),
     own: () => ''
   };
   const docs = {};
@@ -33,7 +32,7 @@
   }
   function noteHint() {
     return active().preview
-      ? t('Choose Edit source to see how this note looks in plain text.', 'Нажми «Исходник», чтобы увидеть эту заметку в виде простого текста.')
+      ? t('Check off a task, then choose Edit source to see what changed.', 'Отметь задачу и нажми «Исходник», чтобы посмотреть, что изменилось.')
       : t('Change the title after #, then choose Preview.', 'Измени заголовок после # и нажми «Просмотр».');
   }
   function select(key) {
@@ -117,10 +116,24 @@
   function render() {
     const output = $('preview');
     output.replaceChildren();
-    for (const line of active().value.split('\n')) {
+    for (const [index, line] of active().value.split('\n').entries()) {
       const heading = line.match(/^(#{1,3}) /);
       const paragraph = document.createElement(heading ? 'h' + (heading[1].length+1) : 'div');
-      const body = line.slice(heading?.[0].length || 0).replace(/^[-*] /,'• ');
+      const task = line.match(/^[-*] \[([ xX])\] /);
+      if (task) {
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.checked = task[1] !== ' ';
+        box.setAttribute('aria-label', line.slice(task[0].length));
+        box.onchange = () => {
+          const lines = active().value.split('\n');
+          lines[index] = lines[index].replace(/\[[ xX]\]/, box.checked ? '[x]' : '[ ]');
+          change(lines.join('\n'));
+          $('guide').textContent = t('Choose Edit source to see the Markdown.', 'Нажми «Исходник», чтобы увидеть разметку.');
+        };
+        paragraph.append(box);
+      }
+      const body = task ? line.slice(task[0].length) : line.slice(heading?.[0].length || 0).replace(/^[-*] /,'• ');
       for (const part of (body || '\u00a0').split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g)) {
         const marker = part.match(/^(\*\*|\*|`)/)?.[0];
         if (!marker || part.length <= marker.length*2 || !part.endsWith(marker)) paragraph.append(part);
@@ -163,8 +176,7 @@
   demoLink.hidden = false;
   demoLink.onclick = () => {
     select('note');
-    if (active().preview) $('format').click();
-    draft.focus({preventScroll:true});
+    (active().preview ? $('preview') : draft).focus({preventScroll:true});
   };
   document.querySelector('.trial').hidden = false;
 })();

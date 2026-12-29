@@ -171,3 +171,24 @@ footer{justify-content:center;font-size:14px}
 .files button,.status button{font-size:12px}
 }
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.hero .version{display:inline-block;margin-bottom:16px;border:1px solid var(--line);border-radius:24px;padding:5px 14px}
+.hero{padding-top:28px}
+:lang(ru) h1 em{display:block;font-size:.93em}
+#preview input[type=checkbox]{width:1em;height:1em;margin:0 .55em 0 0;vertical-align:-.08em;accent-color:var(--red);cursor:pointer}
+#new{margin-bottom:85px}
+#available{line-height:1.5}
+#lang{font:inherit;font-size:14px;max-width:158px;min-height:38px;background:var(--paper);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:0 6px;cursor:pointer}
+:lang(ja),:lang(zh),:lang(ko){letter-spacing:normal}
+h1,h2,h3,.row p,summary,.tabs button,.links a{overflow-wrap:anywhere}
+.tabs{max-width:100%;flex-wrap:wrap;justify-content:center}
+@media(max-width:1140px){nav{gap:14px}.controls .primary{padding:0 10px}}
+@media(max-width:700px){#lang{max-width:93px;font-size:13px}h1:lang(de),h1:lang(fr),h1:lang(it),h1:lang(pt){font-size:9vw}.actions a{max-width:100%}}
+@media(max-width:400px){#lang{max-width:80px}.controls button{min-width:38px}.brand{font-size:16px}}
+
+#locale-code{display:none}
+@media(max-width:1140px){
+.locale{position:relative}
+#locale-code:not(:empty){display:block;padding:8px 6px;font-size:14px}
+#lang{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.locale:focus-within{outline:2px solid var(--red);border-radius:8px}
+}
