@@ -3,7 +3,8 @@ static void label(NSString *text, CGFloat y, CGFloat size, double weight, NSColo
     NSDictionary *attrs=@{NSFontAttributeName:[NSFont systemFontOfSize:size weight:weight],NSForegroundColorAttributeName:color};
     [text drawAtPoint:NSMakePoint(225-[text sizeWithAttributes:attrs].width/2,y) withAttributes:attrs];
 }
-int main(){@autoreleasepool{
+int main(int argc, char **argv){@autoreleasepool{
+if (argc != 2) return 2;
 NSBitmapImageRep *b=[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:1520 pixelsHigh:840 bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0];
 b.size=NSMakeSize(760,420); NSGraphicsContext.currentContext=[NSGraphicsContext graphicsContextWithBitmapImageRep:b];
 [[NSColor colorWithWhite:.965 alpha:1]setFill];NSRectFill(NSMakeRect(0,0,760,420));
@@ -14,6 +15,6 @@ label(@"BetterTextEdit",270,26,NSFontWeightBold,[NSColor colorWithWhite:.1 alpha
 label(@"Drag BetterTextEdit to Applications",244,14,NSFontWeightRegular,[NSColor colorWithWhite:.31 alpha:1]);
 [red setStroke];NSBezierPath *a=[NSBezierPath bezierPath];a.lineWidth=4;a.lineCapStyle=NSLineCapStyleRound;a.lineJoinStyle=NSLineJoinStyleRound;
 [a moveToPoint:NSMakePoint(199,172)];[a lineToPoint:NSMakePoint(251,172)];[a moveToPoint:NSMakePoint(238,185)];[a lineToPoint:NSMakePoint(251,172)];[a lineToPoint:NSMakePoint(238,159)];[a stroke];
-label(@"1.0.0    /    Apple silicon    /    macOS 26+",26,12,NSFontWeightMedium,[NSColor colorWithWhite:.37 alpha:1]);
+label([NSString stringWithFormat:@"%@    /    Apple silicon    /    macOS 26+", @(argv[1])],26,12,NSFontWeightMedium,[NSColor colorWithWhite:.37 alpha:1]);
 NSGraphicsContext.currentContext=nil; [b.TIFFRepresentation writeToFile:@"build/publish/install.tiff" atomically:YES];
 }}

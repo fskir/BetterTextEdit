@@ -5,12 +5,16 @@ app=${1:-build/BetterTextEdit.app}
 out=build/publish
 mkdir -p "$out"
 codesign --verify --deep --strict "$app"
-vol=BetterTextEdit-1.0.0
+version=$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")
+[[ "$version" == <->.<->.<-> ]] || { echo "Invalid app version: $version" >&2; exit 1; }
+vol="BetterTextEdit-$version"
+dmg="$out/$vol-arm64.dmg"
+[[ ! -e "$dmg" ]] || { echo "Already exists: $dmg" >&2; exit 1; }
 mount="/Volumes/$vol"
 [[ ! -e "$mount" ]] || { echo "Eject $mount first"; exit 1; }
 image=$(mktemp -d "$PWD/$out/pack.XXXXXX")/stage.dmg
 clang -framework AppKit scripts/dmg_background.m -o "$out/bg"
-"$out/bg"
+"$out/bg" "$version"
 hdiutil create -size 32m -fs HFS+ -volname "$vol" "$image"
 hdiutil attach -nobrowse -noautoopen "$image" -mountpoint "$mount"
 trap 'hdiutil detach "$mount"' EXIT
@@ -23,7 +27,6 @@ clang -Wno-deprecated-declarations -framework CoreServices scripts/dmg_alias.c -
 test -s "$mount/.DS_Store"
 hdiutil detach "$mount"
 trap - EXIT
-dmg="$out/BetterTextEdit-1.0.0-arm64.dmg"
 hdiutil convert "$image" -format UDZO -o "$dmg"
 codesign --sign - "$dmg"
 hdiutil verify "$dmg"

@@ -1,6 +1,6 @@
 cask "bettertextedit" do
-  version "1.0.0"
-  sha256 "ca0d1ea91402982d315071a6d2728e068f399fd4e88092dce50ef00a7fa060ee"
+  version "2.0.0"
+  sha256 "e5e7cfef6b56144ed0b5ef1c149d98ebc76a986e7c95c6def51a0381eec61cb6"
 
   url "https://github.com/fskir/BetterTextEdit/releases/download/v#{version}/BetterTextEdit-#{version}-arm64.dmg"
   name "BetterTextEdit"
@@ -11,6 +11,7 @@ cask "bettertextedit" do
   depends_on macos: :tahoe
 
   app "BetterTextEdit.app"
+  binary "#{appdir}/BetterTextEdit.app/Contents/Resources/bte"
 
   caveats <<~EOS
     This build is ad hoc signed and not notarized by Apple.

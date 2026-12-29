@@ -12,6 +12,7 @@ fn main() {
         "native/Editor.m",
         "native/TextEncoding.m",
         "native/Metadata.m",
+        "native/LargeBuffers.c",
     ];
     let mut objects = Vec::new();
     for source in sources {
@@ -48,7 +49,22 @@ fn main() {
         .args(&objects));
     for header in [
         "include/core.h",
+        "native/FileOpening.inc",
+        "native/LongLine.inc",
         "native/Editor.h",
+        "native/Utilities.inc",
+        "native/Diff.inc",
+        "native/History.inc",
+        "native/Search.inc",
+        "native/SearchEditor.inc",
+        "native/Integration.inc",
+        "native/Onboarding.inc",
+        "native/Tour.inc",
+        "native/Export.inc",
+        "native/Session.inc",
+        "native/Status.inc",
+        "native/Markdown.inc",
+        "native/Tables.inc",
         "native/TextEncoding.h",
         "native/Metadata.h",
         "native/Localization.h",
@@ -57,7 +73,12 @@ fn main() {
     }
     println!("cargo:rustc-link-search=native={}", output.display());
     println!("cargo:rustc-link-lib=static=cooltext_native");
-    for framework in ["AppKit", "Foundation", "UniformTypeIdentifiers"] {
+    for framework in [
+        "AppKit",
+        "QuartzCore",
+        "Foundation",
+        "UniformTypeIdentifiers",
+    ] {
         println!("cargo:rustc-link-lib=framework={framework}");
     }
 }

@@ -26,14 +26,13 @@ NSStringEncoding CTEncodingHint(NSURL *url) {
     return CFStringConvertEncodingToNSStringEncoding(encoding);
 }
 
-void CTWriteEncodingHint(NSURL *url, NSStringEncoding encoding) {
-    if (!url.isFileURL) return;
+BOOL CTWriteEncodingHint(NSURL *url, NSStringEncoding encoding) {
+    if (!url.isFileURL) return NO;
     CFStringEncoding cf = CFStringConvertNSStringEncodingToEncoding(encoding);
     NSString *name = (__bridge NSString *)CFStringConvertEncodingToIANACharSetName(cf);
-    if (!name) return;
+    if (!name) return NO;
     NSString *label = [NSString stringWithFormat:@"%@;%u", name, cf];
-    // Optional on filesystems without support for extended attributes.
-    setxattr(url.fileSystemRepresentation, CTEncodingAttribute, label.UTF8String, strlen(label.UTF8String), 0, 0);
+    return setxattr(url.fileSystemRepresentation, CTEncodingAttribute, label.UTF8String, strlen(label.UTF8String), 0, 0) == 0;
 }
 
 typedef struct {
@@ -50,10 +49,26 @@ static const CTSignature signatures[] = {
     {NSUTF16BigEndianStringEncoding, 2, {0xfe, 0xff}}
 };
 
+NSString *CTUTF8String(const void *bytes, NSUInteger length) {
+    if (!length) return @"";
+    NSString *text = [[NSString alloc] initWithBytes:bytes length:length encoding:NSUTF8StringEncoding];
+    // Foundation consumes one leading U+FEFF even when decoding a payload.
+    if (text && length >= 3 && !memcmp(bytes, "\xef\xbb\xbf", 3)) return [@"\uFEFF" stringByAppendingString:text];
+    return text;
+}
+
+static BOOL CTValidUnicode(NSString *text) {
+    // NSString accepts unpaired UTF-16 surrogates, which cannot enter the Rust model.
+    CFIndex n = (CFIndex)text.length;
+    return text && CFStringGetBytes((__bridge CFStringRef)text, CFRangeMake(0,n),
+        kCFStringEncodingUTF8, 0, false, NULL, 0, NULL) == n;
+}
+
 static NSString *CTDecodeExact(NSData *data, NSStringEncoding encoding) {
     if (!encoding) return nil;
+    if (encoding == NSUTF8StringEncoding) return CTUTF8String(data.bytes, data.length);
     NSString *text = [[NSString alloc] initWithData:data encoding:encoding];
-    if (!text || encoding == NSUTF8StringEncoding) return text;
+    if (!CTValidUnicode(text)) return nil;
     return [[text dataUsingEncoding:encoding allowLossyConversion:NO] isEqualToData:data] ? text : nil;
 }
 
@@ -81,27 +96,39 @@ static NSInteger CTRussianScore(NSString *text) {
 }
 
 NSString *CTDecodeText(NSData *data, NSStringEncoding forced, NSStringEncoding hint, CTTextFormat *format) {
+    if (!data) return nil;
     for (NSUInteger i = 0; i < sizeof(signatures)/sizeof(signatures[0]); i++) {
         CTSignature sig = signatures[i];
         if (data.length < sig.length || memcmp(data.bytes, sig.bytes, sig.length)) continue;
-        if (forced && forced != sig.encoding) break;
+        BOOL generic16 = forced == NSUTF16StringEncoding && sig.length == 2;
+        BOOL generic32 = forced == NSUTF32StringEncoding && sig.length == 4;
+        if (forced && forced != sig.encoding && !generic16 && !generic32) continue;
+        if (!forced && sig.encoding == NSUTF32LittleEndianStringEncoding &&
+            (hint == NSUTF16LittleEndianStringEncoding || hint == NSUTF16StringEncoding)) continue;
         *format = (CTTextFormat){sig.encoding, sig.length};
-        return [[NSString alloc] initWithBytes:(const char *)data.bytes + sig.length
-            length:data.length - sig.length encoding:sig.encoding];
+        const char *payload = (const char *)data.bytes + sig.length;
+        NSUInteger size = data.length - sig.length;
+        if (sig.encoding == NSUTF8StringEncoding) return CTUTF8String(payload, size);
+        NSUInteger unitWidth=(sig.encoding==NSUTF32LittleEndianStringEncoding || sig.encoding==NSUTF32BigEndianStringEncoding) ? 4 : 2;
+        NSString *text = size % unitWidth ? nil : [[NSString alloc] initWithBytes:payload length:size encoding:sig.encoding];
+        if (CTValidUnicode(text)) return text;
+        // FF FE 00 00 may also be UTF-16LE followed by a literal NUL.
+        if (forced || sig.encoding != NSUTF32LittleEndianStringEncoding || hint == sig.encoding) return nil;
     }
     *format = (CTTextFormat){forced ?: NSUTF8StringEncoding, 0};
     if (forced) return CTDecodeExact(data, forced);
-    NSString *utf8 = CTDecodeExact(data, NSUTF8StringEncoding);
-    BOOL hasNul = data.length && memchr(data.bytes, 0, data.length);
-    if (utf8 && !hasNul && (!hint || hint == NSUTF8StringEncoding || utf8.length < data.length)) return utf8;
-    if (hint) {
+    if (hint && hint != NSUTF8StringEncoding) {
         NSString *hinted = CTDecodeExact(data, hint);
         if (hinted) {
             format->encoding = hint;
             return hinted;
         }
     }
-    if (utf8 && !hasNul) return utf8;
+    // NUL is a legal UTF-8 scalar. Sending a valid text to the general
+    // encoding detector can reinterpret it and allocate several full copies.
+    NSString *utf8 = CTDecodeExact(data, NSUTF8StringEncoding);
+    if (utf8) return utf8;
+    BOOL hasNul = data.length && memchr(data.bytes, 0, data.length);
     if (!hasNul) {
         NSString *windows = CTDecodeExact(data, NSWindowsCP1251StringEncoding);
         NSString *mac = CTDecodeExact(data, CTMacCyrillic());
@@ -114,7 +141,7 @@ NSString *CTDecodeText(NSData *data, NSStringEncoding forced, NSStringEncoding h
     NSStringEncoding detected = [NSString stringEncodingForData:data
         encodingOptions:@{NSStringEncodingDetectionAllowLossyKey:@NO} convertedString:NULL usedLossyConversion:NULL];
     NSString *text = CTDecodeExact(data, detected);
-    if (hasNul && (!text || [text rangeOfString:@"\0"].location != NSNotFound)) return utf8;
+    if (hasNul && (!text || [text rangeOfString:@"\0"].location != NSNotFound)) return nil;
     format->encoding = detected;
     return text;
 }
@@ -126,7 +153,11 @@ NSData *CTEncodeText(NSString *text, CTTextFormat format) {
         NSString *decoded = [[NSString alloc] initWithData:data encoding:format.encoding];
         if (![decoded isEqualToString:text]) return nil;
     }
-    if (!format.bomLength) return data;
+    // Without a signature a literal initial U+FEFF would be consumed as one
+    // on reopen. Generic UTF-16/32 already include their own signature.
+    BOOL literalBOM=text.length && [text characterAtIndex:0]==0xfeff;
+    if (!format.bomLength && (!literalBOM || format.encoding==NSUTF16StringEncoding ||
+        format.encoding==NSUTF32StringEncoding)) return data;
     for (NSUInteger i = 0; i < sizeof(signatures)/sizeof(signatures[0]); i++) {
         CTSignature sig = signatures[i];
         if (sig.encoding != format.encoding) continue;
@@ -135,5 +166,5 @@ NSData *CTEncodeText(NSString *text, CTTextFormat format) {
         [output appendData:data];
         return output;
     }
-    return nil;
+    return format.bomLength ? nil : data;
 }

@@ -13,19 +13,31 @@ FOUNDATION_EXPORT NSString *const CTDisableLineWrapKey;
 @property (nonatomic, readonly) NSTextView *textView;
 @property (nonatomic, readonly, getter=isEditorViewLoaded) BOOL editorViewLoaded;
 - (BOOL)releaseEditorView;
-- (void)restoreEditorView;
+- (NSTextView *)restoreEditorView;
+- (NSTextView *)displayView;
 @property (nonatomic, readonly) NSUndoManager *editorUndoManager;
 @property (nonatomic) BOOL markdownMode;
+@property(nonatomic, copy, nullable) NSArray<NSNumber *> *foldedHeadings;
 @property (nonatomic, copy, nullable) void (^changeHandler)(void);
 @property (nonatomic, readonly) NSDictionary<NSNumber *, NSNumber *> *paragraphAlignments;
 - (void)restoreParagraphAlignments:(nullable NSDictionary<NSNumber *, NSNumber *> *)styles;
 @property(nonatomic, copy) NSDictionary<NSString *, NSNumber *> *scripts;
 - (void)changeScript:(NSMenuItem *)item;
 - (void)replaceSourceText:(NSString *)text;
+- (void)transformVisible:(NSString *(^)(NSString *, BOOL))transform;
 - (void)setEditorAppearance:(nullable NSAppearance *)appearance;
+- (void)refreshTypingMode;
 - (void)updateTabWidth;
 - (NSDictionary *)readingPosition;
 - (void)restoreReadingPosition:(NSDictionary *)position;
+- (void)updateStatusBar;
+- (NSString *)searchText;
+- (nullable NSDictionary *)prepareLiteralReplacement:(NSString *)literal with:(NSString *)value
+    inText:(NSString *)text range:(NSRange)range count:(NSUInteger)count;
+- (nullable NSDictionary *)prepareSearchReplacementInText:(NSString *)text
+        ranges:(NSArray<NSValue *> *)ranges replacements:(NSArray<NSString *> *)replacements
+        deadline:(uint64_t)deadline;
+- (void)applySearchReplacement:(NSDictionary *)prepared;
 - (void)updateNumbers;
 - (void)updateLineWrapping;
 - (IBAction)toggleMarkdown:(nullable id)sender;

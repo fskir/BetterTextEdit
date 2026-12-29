@@ -1,8 +1,8 @@
 class Bettertextedit < Formula
   desc "Native plain text and Markdown editor for macOS"
   homepage "https://github.com/fskir/BetterTextEdit"
-  url "https://github.com/fskir/BetterTextEdit.git", tag: "v1.0.0"
-  version "1.0.0"
+  url "https://github.com/fskir/BetterTextEdit.git", tag: "v2.0.0"
+  version "2.0.0"
 
   depends_on "rust" => :build
   depends_on arch: :arm64
@@ -45,6 +45,7 @@ class Bettertextedit < Formula
     ENV["CT_SKIP_BUDGETS"] = "1"
     system "/bin/zsh", "scripts/build.sh"
     prefix.install "build/BetterTextEdit.app"
+    bin.install_symlink prefix/"BetterTextEdit.app/Contents/Resources/bte"
     bin.mkpath
     (bin/"bettertextedit").write <<~SH
       #!/bin/sh
@@ -54,6 +55,7 @@ class Bettertextedit < Formula
   end
 
   test do
+    assert_match "bte", shell_output("#{bin}/bte --help")
     system "/usr/bin/codesign", "--verify", "--strict", prefix/"BetterTextEdit.app"
   end
 end

@@ -103,10 +103,17 @@ def main():
         info = plistlib.loads((app/'Contents/Info.plist').read_bytes())
         binary = app/'Contents/MacOS/BetterTextEdit'
         digest = hashlib.sha256(binary.read_bytes()).hexdigest()
+        # A fresh LaunchServices instance can otherwise restore real drafts,
+        # record test history, and write settings in the user's app domain.
+        info['CFBundleIdentifier']='local.cooltextedit.perf.'+out.name
+        (app/'Contents/Info.plist').write_bytes(plistlib.dumps(info))
+        subprocess.run(['codesign','--force','--sign','-',app],check=True)
+        subprocess.run(['codesign','--verify','--strict',app],check=True)
         collect(app,out)
         rows = compare(read_samples(out),config)
         result = dict(build=info['CFBundleVersion'], sha256=digest, os=platform.mac_ver()[0],
-                      arch=platform.machine(), metrics=rows)
+                      measured_sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),
+                      profile=info['CFBundleIdentifier'], arch=platform.machine(), metrics=rows)
         (out/'results.json').write_text(json.dumps(result,indent=2,allow_nan=False))
         message = report(rows,result['build'])
         (out/'report.md').write_text(message)

@@ -1,0 +1,14 @@
+#!/bin/zsh
+set -eu
+app="${BTE_APP:-BetterTextEdit}"
+if [[ -z "${BTE_APP:-}" && -d "${0:A:h:h:h}/Contents/MacOS" ]]; then app="${0:A:h:h:h}"; fi
+case "${1:-}" in
+  -h|--help) print 'bte [--new | FILE ... | -]    Read stdin with - or a pipe.'; exit ;;
+  --new) exec /usr/bin/open -a "$app" 'bettertextedit://new' ;;
+  -) exec /usr/bin/open -a "$app" -f ;;
+esac
+if (( ! $# )); then
+    if [[ -t 0 ]]; then exec /usr/bin/open -a "$app"; fi
+    exec /usr/bin/open -a "$app" -f
+fi
+exec /usr/bin/open -a "$app" -- "$@"

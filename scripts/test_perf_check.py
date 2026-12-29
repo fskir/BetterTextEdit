@@ -4,6 +4,11 @@ from perf_check import CONFIG, METRICS, compare, report, summarize
 
 
 class BudgetTests(unittest.TestCase):
+    def test_toolbar_frame_calibration(self):
+        from perf_collect import FRAME, saved_frame
+        self.assertEqual(saved_frame(701), FRAME)
+        self.assertEqual(saved_frame(741), FRAME.replace('787 701', '787 661'))
+
     def setUp(self):
         self.config = json.loads(CONFIG.read_text())
         self.raw = {k:[self.config['limits'].get(k,100)]*n for k,(_,_,n) in METRICS.items()}

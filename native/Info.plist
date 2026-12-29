@@ -8,13 +8,152 @@
     <key>CFBundleExecutable</key><string>BetterTextEdit</string>
     <key>CFBundleIdentifier</key><string>local.cooltextedit.editor</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleVersion</key><string>49</string>
-    <key>CFBundleShortVersionString</key><string>1.0.0</string>
+    <key>CFBundleVersion</key><string>100</string>
+    <key>CFBundleShortVersionString</key><string>2.0.0</string>
     <key>CFBundleDevelopmentRegion</key><string>en</string>
     <key>LSMinimumSystemVersion</key><string>26.0</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSSupportsAutomaticTermination</key><false/>
-    <key>NSPrincipalClass</key><string>NSApplication</string>
+    <key>NSPrincipalClass</key><string>CTApplication</string>
+    <key>CFBundleURLTypes</key>
+    <array><dict>
+        <key>CFBundleURLName</key><string>local.cooltextedit.commands</string>
+        <key>CFBundleURLSchemes</key><array><string>bettertextedit</string></array>
+    </dict></array>
+    <key>NSServices</key>
+
+<array>
+	<dict>
+		<key>NSMenuItem</key>
+		<dict>
+			<key>default</key>
+			<string>New Text File Here</string>
+		</dict>
+		<key>NSMessage</key>
+		<string>finderAction</string>
+		<key>NSPortName</key>
+		<string>BetterTextEdit</string>
+		<key>NSRequiredContext</key>
+		<dict/>
+		<key>NSSendTypes</key>
+		<array>
+			<string>public.file-url</string>
+		</array>
+		<key>NSTimeout</key>
+		<string>600000</string>
+		<key>NSUserData</key>
+		<string>new</string>
+	</dict>
+	<dict>
+		<key>NSMenuItem</key>
+		<dict>
+			<key>default</key>
+			<string>Open in BetterTextEdit</string>
+		</dict>
+		<key>NSMessage</key>
+		<string>finderAction</string>
+		<key>NSPortName</key>
+		<string>BetterTextEdit</string>
+		<key>NSRequiredContext</key>
+		<dict/>
+		<key>NSSendTypes</key>
+		<array>
+			<string>public.file-url</string>
+		</array>
+		<key>NSTimeout</key>
+		<string>600000</string>
+		<key>NSUserData</key>
+		<string>open</string>
+	</dict>
+	<dict>
+		<key>NSMenuItem</key>
+		<dict>
+			<key>default</key>
+			<string>Merge Text Files</string>
+		</dict>
+		<key>NSMessage</key>
+		<string>finderAction</string>
+		<key>NSPortName</key>
+		<string>BetterTextEdit</string>
+		<key>NSRequiredContext</key>
+		<dict/>
+		<key>NSSendTypes</key>
+		<array>
+			<string>public.file-url</string>
+		</array>
+		<key>NSTimeout</key>
+		<string>600000</string>
+		<key>NSUserData</key>
+		<string>merge</string>
+	</dict>
+	<dict>
+		<key>NSMenuItem</key>
+		<dict>
+			<key>default</key>
+			<string>Open Folder as Tabs</string>
+		</dict>
+		<key>NSMessage</key>
+		<string>finderAction</string>
+		<key>NSPortName</key>
+		<string>BetterTextEdit</string>
+		<key>NSRequiredContext</key>
+		<dict/>
+		<key>NSSendTypes</key>
+		<array>
+			<string>public.file-url</string>
+		</array>
+		<key>NSTimeout</key>
+		<string>600000</string>
+		<key>NSUserData</key>
+		<string>folder</string>
+	</dict>
+	<dict>
+		<key>NSMenuItem</key>
+		<dict>
+			<key>default</key>
+			<string>Quick Edit</string>
+		</dict>
+		<key>NSMessage</key>
+		<string>quickEdit</string>
+		<key>NSPortName</key>
+		<string>BetterTextEdit</string>
+		<key>NSRequiredContext</key>
+		<dict/>
+		<key>NSReturnTypes</key>
+		<array>
+			<string>public.utf8-plain-text</string>
+		</array>
+		<key>NSSendTypes</key>
+		<array>
+			<string>public.utf8-plain-text</string>
+		</array>
+		<key>NSTimeout</key>
+		<string>600000</string>
+		<key>NSUserData</key>
+		<string>edit</string>
+	</dict>
+	<dict>
+		<key>NSMenuItem</key>
+		<dict>
+			<key>default</key>
+			<string>New Document from Text</string>
+		</dict>
+		<key>NSMessage</key>
+		<string>quickEdit</string>
+		<key>NSPortName</key>
+		<string>BetterTextEdit</string>
+		<key>NSRequiredContext</key>
+		<dict/>
+		<key>NSSendTypes</key>
+		<array>
+			<string>public.utf8-plain-text</string>
+		</array>
+		<key>NSTimeout</key>
+		<string>600000</string>
+		<key>NSUserData</key>
+		<string>drop</string>
+	</dict>
+</array>
     <key>CFBundleDocumentTypes</key>
     <array>
         <dict>
@@ -34,6 +173,20 @@
             <key>CFBundleTypeExtensions</key><array><string>md</string><string>markdown</string></array>
             <key>NSDocumentClass</key><string>CTTextDocument</string>
             <key>NSUbiquitousDocumentUserActivityType</key><string>local.cooltextedit.editor.editing</string>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>Text Source</string>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+            <key>LSItemContentTypes</key><array><string>public.text</string><string>public.json</string><string>public.yaml</string><string>com.apple.log</string></array>
+            <key>NSDocumentClass</key><string>CTTextDocument</string>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>Open as Text</string>
+            <key>CFBundleTypeRole</key><string>Viewer</string>
+            <key>LSHandlerRank</key><string>None</string>
+            <key>LSItemContentTypes</key><array><string>public.data</string></array>
+            <key>NSDocumentClass</key><string>CTTextDocument</string>
         </dict>
     </array>
     <key>UTImportedTypeDeclarations</key>

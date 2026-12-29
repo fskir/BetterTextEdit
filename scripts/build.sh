@@ -8,7 +8,17 @@ case "${app:A}/" in
     echo "Build 46 is frozen. Choose a new output directory." >&2
     exit 2 ;;
 esac
-cargo build --offline --release --target aarch64-apple-darwin
+if [[ "${app:A}" == "$PWD/build/"[0-9]*.[0-9]*.[0-9]*-[0-9]*/BetterTextEdit.app && -e "$app" ]]; then
+  echo "This archived build already exists. Choose a new output directory." >&2
+  exit 2
+fi
+# Keep local Cargo, rustup and checkout paths out of release panic strings.
+if [[ -n "${CARGO_ENCODED_RUSTFLAGS:-}" ]]; then
+  export CARGO_ENCODED_RUSTFLAGS="${CARGO_ENCODED_RUSTFLAGS}"$'\x1f'"--remap-path-prefix=$HOME=~"
+else
+  export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$HOME=~"
+fi
+cargo build --locked --offline --release --target aarch64-apple-darwin
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 legal="$app/Contents/Resources/Licenses"
 mkdir -p "$legal/assets"
@@ -22,6 +32,7 @@ else
 fi
 cp assets/Light.icns assets/Dark.png assets/Light.png "$app/Contents/Resources/"
 python3 scripts/localize.py "$app/Contents/Resources"
+cp scripts/bte scripts/bte-raycast.sh "$app/Contents/Resources/"
 cp native/Info.plist "$app/Contents/Info.plist"
 cp target/aarch64-apple-darwin/release/cooltextedit "$app/Contents/MacOS/BetterTextEdit"
 plutil -lint "$app/Contents/Info.plist"

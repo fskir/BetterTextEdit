@@ -2,7 +2,10 @@
 #import <AppKit/AppKit.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import <objc/message.h>
+#import <fcntl.h>
+#import <sys/stat.h>
 #import <sys/xattr.h>
+#import <unistd.h>
 #import <CommonCrypto/CommonDigest.h>
 #import "Editor.h"
 #import "Metadata.h"
@@ -16,12 +19,25 @@ static NSDictionary *CTDefaultMetadata(NSUserDefaults *defaults) {
     return values ?: @{};
 }
 static NSString *const CTMarkdownType = @"Markdown";
+static NSString *const CTClassicTabsKey = @"ClassicTabs";
+static NSString *const CTTabDragSpaceKey = @"TabDragSpace";
 static NSString *const CTTabIdentifier = @"local.cooltextedit.documents";
 static NSWindowFrameAutosaveName const CTEditorFrameName = @"CoolTextEditEditor";
-static NSUInteger CTTabSelectionGeneration;
 
+@class CTTextDocument;
+static void CTCheckpoint(BOOL discard);
+static void CTCaptureSessionBeforeQuitClose(CTTextDocument *document);
+static void CTFinalizeSessionOnQuit(void);
+static void CTSessionStoreDraft(NSMutableDictionary *tab, CTTextDocument *document);
+static NSMutableArray<NSDictionary *> *CTClosedTabs;
 @interface CTTextDocument : NSDocument
 @property(nonatomic, strong) CTEditor *editor;
+@property(nonatomic,strong) NSMutableArray *draftHistory;
+@property(nonatomic,copy) NSString *historyIdentity;
+@property(nonatomic,copy) NSString *recoveryOrigin;
+@property(nonatomic,readonly) NSData *diskDigest;
+@property(nonatomic,copy) NSDictionary *lastSearch;
+- (CTTextFormat)outputFormat;
 - (NSData *)headerForText:(NSString *)text;
 @property(nonatomic, copy) NSString *draftName;
 @property(nonatomic, copy) NSString *automaticName;
@@ -29,6 +45,7 @@ static NSUInteger CTTabSelectionGeneration;
 @property(nonatomic, copy) NSDictionary *metadata;
 @property(nonatomic, copy) NSDictionary *initialMetadata;
 - (void)showAsTabBelow:(NSWindow *)front;
+- (void)appendDroppedTabTo:(NSWindow *)target;
 - (IBAction)showMetadata:(id)sender;
 - (IBAction)showWordCount:(id)sender;
 - (IBAction)reopenWithEncoding:(NSMenuItem *)sender;
@@ -36,8 +53,11 @@ static NSUInteger CTTabSelectionGeneration;
     delegate:(id)delegate selector:(SEL)selector contextInfo:(void *)context;
 @end
 
-@interface CTDocumentWindow : NSWindow <NSTextFieldDelegate>
+static BOOL CTCommitDraftDiscard(CTTextDocument *document, NSError **error);
+
+@interface CTDocumentWindow : NSWindow <NSTextFieldDelegate, NSDraggingDestination>
 @property(nonatomic) BOOL pinned;
+@property(nonatomic) NSUInteger tabSelectionGeneration;
 @property(nonatomic, strong) NSTextField *nameField;
 @property(nonatomic, weak) NSTextField *hiddenTitle;
 @property(nonatomic) NSTimeInterval lastTabClick;
@@ -45,13 +65,29 @@ static NSUInteger CTTabSelectionGeneration;
 - (void)rememberFrame:(NSNotification *)notification;
 - (void)prepareEditorForSelection;
 - (void)restoreEditorIfSelected;
+- (void)scheduleInactiveRelease;
 - (void)editorOcclusionChanged:(NSNotification *)notification;
 @end
 
+@class CTWelcome;
 @interface CTApplicationDelegate : NSObject <NSApplicationDelegate, NSMenuItemValidation, NSMenuDelegate>
+@property(nonatomic,strong) CTWelcome *welcome;
+@property(nonatomic) BOOL externalRequest, upgrading;
+- (void)welcomeTour:(id)sender;
+- (void)interruptWelcome;
+- (void)toggleGeneral:(NSSwitch *)sender;
 @property(nonatomic, copy) NSArray<NSString *> *launchPaths;
+@property(nonatomic, strong) NSMutableSet<NSString *> *deliveredLaunchPaths;
+@property(nonatomic, strong) NSMutableOrderedSet<NSDocument *> *launchDocuments;
+@property(nonatomic) NSUInteger pendingLaunchOpens, pendingFileOpens;
+@property(nonatomic, strong) NSTimer *checkpointTimer;
+@property(nonatomic,strong) NSStatusItem *menuIcon;
+- (void)openPaths:(NSArray *)paths replyingTo:(NSApplication *)app;
+- (void)scheduleCheckpoint:(NSNotification *)note;
+@property(nonatomic, strong) id shortcutMonitor;
 - (IBAction)quit:(id)sender;
 @property(nonatomic, strong) NSWindow *settingsWindow;
+@property(nonatomic, weak) NSSwitch *tabSpaceControl;
 @property(nonatomic, weak) NSMenu *otherEncodings;
 @property(nonatomic, strong) NSSegmentedControl *themeControl, *widthControl;
 @property(nonatomic, strong) NSSwitch *wrapControl;
@@ -82,6 +118,7 @@ static BOOL CTMarkdownName(NSString *type, NSURL *url) {
         [@[@"md", @"markdown", @"mdown", @"mkd"] containsObject:extension ?: @""];
 }
 
+#include "FileOpening.inc"
 static BOOL CTTextExtension(NSString *extension) {
     if (!extension.length || [extension rangeOfCharacterFromSet:
         NSCharacterSet.decimalDigitCharacterSet.invertedSet].location == NSNotFound) return NO;
@@ -100,7 +137,100 @@ static BOOL CTSavedDocument(NSDocument *document) {
     return document.fileURL && !document.isDraft;
 }
 
+#include "Search.inc"
+#include "Utilities.inc"
+#include "Export.inc"
+// The native tab controls consume drops before the window receives them.
+// Keep the destination with the shared accessory as AppKit moves it between tabs.
+@interface CTTabDropView : NSView
+@end
+@implementation CTTabDropView
+- (instancetype)initWithFrame:(NSRect)frame {
+    if ((self=[super initWithFrame:frame])) {
+        self.autoresizingMask=NSViewWidthSizable|NSViewHeightSizable;
+        [self registerForDraggedTypes:@[NSPasteboardTypeFileURL]];
+        self.accessibilityElement=NO;
+    }
+    return self;
+}
+- (NSView *)hitTest:(NSPoint)point { return nil; }
+- (NSDragOperation)draggingEntered:(id<NSDraggingInfo>)drag { return [(id<NSDraggingDestination>)self.window draggingEntered:drag]; }
+- (NSDragOperation)draggingUpdated:(id<NSDraggingInfo>)drag { return [(id<NSDraggingDestination>)self.window draggingUpdated:drag]; }
+- (BOOL)prepareForDragOperation:(id<NSDraggingInfo>)drag { return [(id<NSDraggingDestination>)self.window prepareForDragOperation:drag]; }
+- (BOOL)performDragOperation:(id<NSDraggingInfo>)drag { return [(id<NSDraggingDestination>)self.window performDragOperation:drag]; }
+@end
 @implementation CTDocumentWindow
+- (void)applyTabStyle {
+    NSRect frame = self.frame;
+    BOOL classic = [NSUserDefaults.standardUserDefaults boolForKey:CTClassicTabsKey];
+    if (classic) {
+        self.titleVisibility = NSWindowTitleVisible;
+        NSTitlebarAccessoryViewController *strip = self.titlebarAccessoryViewControllers.firstObject;
+        if (strip.layoutAttribute == NSLayoutAttributeLeft) {
+            [strip.view.superview setBoundsOrigin:NSZeroPoint];
+            strip.layoutAttribute = NSLayoutAttributeBottom;
+            strip.view.autoresizingMask = NSViewWidthSizable;
+            [strip.view setFrameSize:NSMakeSize(NSWidth(self.frame), NSHeight(strip.view.frame))];
+        }
+        self.toolbar = nil;
+        self.toolbarStyle = NSWindowToolbarStyleAutomatic;
+        if (self.tabGroup.windows.count == 1 && self.tabGroup.isTabBarVisible) [self toggleTabBar:nil];
+    } else {
+        self.toolbarStyle = NSWindowToolbarStyleUnifiedCompact;
+        self.toolbar = [[NSToolbar alloc] initWithIdentifier:@"CTDocumentToolbar"];
+        if (!self.tabGroup.isTabBarVisible) [self toggleTabBar:nil];
+        [self layoutDocumentTabs:nil];
+    }
+    // Changing the toolbar can resize the window to preserve its content height.
+    if (!(self.styleMask & NSWindowStyleMaskFullScreen) && !NSEqualRects(self.frame, frame))
+        [self setFrame:frame display:self.visible];
+}
+// AppKit currently hosts the native tab strip in the document window's
+// only titlebar accessory. It moves the strip between windows on selection.
+- (void)moveTabToNewWindow:(id)sender {
+    [super moveTabToNewWindow:sender];
+    // Detaching replaces the accessory after its last layout notification.
+    dispatch_async(dispatch_get_main_queue(), ^{ [self layoutDocumentTabs:nil]; });
+}
+- (void)layoutDocumentTabs:(NSNotification *)notification {
+    NSView *bar=self.titlebarAccessoryViewControllers.firstObject.view;
+    if (self.tabGroup.isTabBarVisible && bar) {
+        CTTabDropView *drop=nil;
+        for (NSView *child in bar.subviews) if ([child isKindOfClass:CTTabDropView.class]) drop=(id)child;
+        if (!drop) drop=[[CTTabDropView alloc] initWithFrame:bar.bounds];
+        if (!NSEqualRects(drop.frame,bar.bounds)) drop.frame=bar.bounds;
+        if (bar.subviews.lastObject!=drop) [bar addSubview:drop positioned:NSWindowAbove relativeTo:nil];
+    }
+    if (!self.toolbar || [NSUserDefaults.standardUserDefaults boolForKey:CTClassicTabsKey]) return;
+    if ((notification && !self.visible) || (self.tabGroup.selectedWindow && self.tabGroup.selectedWindow != self)) return;
+    NSTitlebarAccessoryViewController *strip = self.titlebarAccessoryViewControllers.firstObject;
+    BOOL compact = self.tabGroup.isTabBarVisible && self.titlebarAccessoryViewControllers.count == 1 &&
+        (strip.layoutAttribute == NSLayoutAttributeBottom || strip.layoutAttribute == NSLayoutAttributeLeft);
+    NSWindowTitleVisibility visibility = compact ? NSWindowTitleHidden : NSWindowTitleVisible;
+    if (self.titleVisibility != visibility) self.titleVisibility = visibility;
+    if (!compact) return;
+    if (strip.layoutAttribute != NSLayoutAttributeLeft) {
+        strip.layoutAttribute = NSLayoutAttributeLeft;
+        strip.view.autoresizingMask = NSViewNotSizable;
+    }
+    // AppKit already pads the add button inside the strip.
+    CGFloat left = NSMinX([strip.view convertRect:strip.view.bounds toView:nil]);
+    if (left <= 0) left = 81; // Initial compact toolbar inset before AppKit lays out the accessory.
+    // The strip includes 8 pt of trailing padding. Match the top gap on the pixel grid.
+    CGFloat topGap=floor(6.5*self.backingScaleFactor)/self.backingScaleFactor;
+    CGFloat margin = [NSUserDefaults.standardUserDefaults boolForKey:CTTabDragSpaceKey] ? 27 : topGap-8;
+    CGFloat width = MAX(120, NSWidth(self.frame) - left - margin);
+    if (NSWidth(strip.view.frame) != width)
+        [strip.view setFrameSize:NSMakeSize(width, NSHeight(strip.view.frame))];
+    // The top window rim occupies one point inside the title bar. Center
+    // between its inner edge and the content divider, on whole pixels.
+    NSView *host = strip.view.superview;
+    CGFloat scale = self.backingScaleFactor;
+    CGFloat inset = floor((NSHeight(host.bounds) - NSHeight(strip.view.frame) + 1) * scale / 2) / scale;
+    CGFloat y = host.isFlipped ? -inset : inset;
+    if (inset >= 0 && NSMinY(host.bounds) != y)
+        [host setBoundsOrigin:NSMakePoint(NSMinX(host.bounds), y)];
+}
 - (NSUInteger)styleNameExtension {
     NSTextView *editor = (NSTextView *)self.nameField.currentEditor;
     NSString *name = editor.string;
@@ -175,8 +305,25 @@ static BOOL CTSavedDocument(NSDocument *document) {
     [self removeNameField];
     if ([notification.userInfo[@"NSTextMovement"] integerValue] == NSReturnTextMovement)
         [self makeFirstResponder:((CTEditor *)self.contentViewController).textView];
+    [self renameTab:name];
+}
+- (void)toggleDocumentFormat:(id)sender {
+    CTTextDocument *doc=self.windowController.document;
+    BOOL markdown=!doc.editor.markdownMode;
+    NSString *name=doc.fileURL && !doc.isDraft ? doc.fileURL.lastPathComponent : doc.draftName;
+    NSString *ext=markdown ? @"md" : @"txt";
+    if (name.length) {
+        NSString *base=CTTextExtension(name.pathExtension) ? name.stringByDeletingPathExtension : name;
+        NSString *target=[base stringByAppendingPathExtension:ext];
+        [self renameTab:target];
+        if (doc.fileURL && !doc.isDraft && ![doc.fileURL.lastPathComponent isEqual:target]) return;
+    }
+    doc.fileType=markdown ? CTMarkdownType : @"public.plain-text";
+    doc.editor.markdownMode=markdown;
+}
+- (void)renameTab:(NSString *)name {
     if (!name.length) return;
-    if ([name containsString:@"/"] || [name containsString:@":"] ||
+    if ([name containsString:@"/"] || [name containsString:@":"] || [name containsString:@"\0"] ||
         [name isEqual:@"."] || [name isEqual:@".."]) {
         NSBeep();
         return;
@@ -235,6 +382,12 @@ static BOOL CTSavedDocument(NSDocument *document) {
     if (self.pinned) { NSBeep(); return; }
     [super performClose:sender];
 }
+- (void)copyTabPath:(id)sender {
+    NSDocument *d=self.windowController.document;
+    if (!CTSavedDocument(d)) return;
+    [NSPasteboard.generalPasteboard clearContents];
+    [NSPasteboard.generalPasteboard setString:d.fileURL.path forType:NSPasteboardTypeString];
+}
 - (void)revealTab:(id)sender {
     NSDocument *doc=self.windowController.document;
     if (CTSavedDocument(doc)) [NSWorkspace.sharedWorkspace activateFileViewerSelectingURLs:@[doc.fileURL]];
@@ -254,6 +407,9 @@ static BOOL CTSavedDocument(NSDocument *document) {
             [menu addItem:NSMenuItem.separatorItem];
             [menu addItemWithTitle:CTLocalized(@"Duplicate") action:@selector(duplicateTab:) keyEquivalent:@""].target=selected.windowController.document;
             NSMenuItem *finder=[menu addItemWithTitle:CTLocalized(@"Show in Finder") action:@selector(revealTab:) keyEquivalent:@""];
+            NSMenuItem *copy=[menu addItemWithTitle:CTLocalized(@"Copy File Path") action:@selector(copyTabPath:) keyEquivalent:@""];
+            copy.target=selected;
+            copy.enabled=CTSavedDocument(selected.windowController.document);
             finder.target=selected;
             finder.enabled=CTSavedDocument(selected.windowController.document);
             [NSMenu popUpContextMenu:menu withEvent:event forView:self.contentView];
@@ -266,6 +422,12 @@ static BOOL CTSavedDocument(NSDocument *document) {
         NSView *hit = [self.contentView.superview hitTest:event.locationInWindow];
         if ([[hit accessibilitySubrole] isEqual:NSAccessibilityTabButtonSubrole]) {
             NSWindowTabGroup *group = self.tabGroup;
+            if (event.modifierFlags & NSEventModifierFlagOption) {
+                if (![[hit accessibilityValue] boolValue] && ![hit accessibilityPerformPress]) return;
+                CTTextDocument *doc=group.selectedWindow.windowController.document ?: self.windowController.document;
+                if (doc) [CTExport drag:doc event:event view:hit];
+                return;
+            }
             // AppKit resets clickCount when a tab switch changes the event window.
             CTDocumentWindow *previous = nil;
             for (CTDocumentWindow *window in group.windows) {
@@ -282,7 +444,13 @@ static BOOL CTSavedDocument(NSDocument *document) {
                 [super sendEvent:event];
                 return;
             }
-            if (![[hit accessibilityValue] boolValue]) [hit accessibilityPerformPress];
+            // The selected tab already belongs to this window. During a
+            // title/layout update a second screen hit test can miss it.
+            if (group.selectedWindow==self && [[hit accessibilityValue] boolValue]) {
+                [self beginRenamingInView:hit];
+                return;
+            }
+            if (![hit accessibilityPerformPress]) return;
             dispatch_async(dispatch_get_main_queue(), ^{
                 CTDocumentWindow *selected = (CTDocumentWindow *)group.selectedWindow;
                 NSView *button = [selected.contentView.superview hitTest:[selected convertPointFromScreen:point]];
@@ -304,36 +472,81 @@ static BOOL CTSavedDocument(NSDocument *document) {
     if (self.tabGroup.selectedWindow && self.tabGroup.selectedWindow != self) return;
     [self saveFrameUsingName:CTEditorFrameName];
 }
+- (BOOL)acceptsFileDrag:(id<NSDraggingInfo>)drag {
+    return !self.attachedSheet && drag.draggingLocation.y>=NSMaxY(self.contentLayoutRect) &&
+        [drag.draggingPasteboard canReadObjectForClasses:@[NSURL.class] options:@{NSPasteboardURLReadingFileURLsOnlyKey:@YES}];
+}
+- (NSDragOperation)draggingEntered:(id<NSDraggingInfo>)drag { return [self acceptsFileDrag:drag]?NSDragOperationCopy:NSDragOperationNone; }
+- (NSDragOperation)draggingUpdated:(id<NSDraggingInfo>)drag { return [self draggingEntered:drag]; }
+- (BOOL)prepareForDragOperation:(id<NSDraggingInfo>)drag { return [self acceptsFileDrag:drag]; }
+- (BOOL)performDragOperation:(id<NSDraggingInfo>)drag {
+    if (![self acceptsFileDrag:drag]) return NO;
+    NSArray *paths=CTDroppedPaths(drag.draggingPasteboard);
+    if (!paths.count) return NO;
+    if ([NSApp.delegate isKindOfClass:CTApplicationDelegate.class])
+        [(CTApplicationDelegate *)NSApp.delegate interruptWelcome];
+    // Do not let AppKit decide how to present a document while its native
+    // tab bar is still tracking a drop. Never reuse the target's controller.
+    NSArray *files=[NSOrderedSet orderedSetWithArray:paths].array;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        NSDocumentController *dc=NSDocumentController.sharedDocumentController;
+        for (NSString *path in files) {
+            NSURL *url=[NSURL fileURLWithPath:path];
+            NSDocument *existing=[dc documentForURL:url];
+            if (existing) {
+                [existing showWindows];
+                continue;
+            }
+            [dc openDocumentWithContentsOfURL:url display:NO completionHandler:^(NSDocument *doc, BOOL already, NSError *error) {
+                if (!doc) {
+                    if (error) [NSApp presentError:error];
+                    return;
+                }
+                if (!already && [doc isKindOfClass:CTTextDocument.class] &&
+                    self.windowController.document && [dc.documents containsObject:self.windowController.document]) {
+                    [(CTTextDocument *)doc appendDroppedTabTo:self];
+                }
+                [doc showWindows];
+            }];
+        }
+    });
+    return YES;
+}
 - (void)prepareEditorForSelection {
     CTEditor *editor = (CTEditor *)self.contentViewController;
     BOOL needsView = !editor.isEditorViewLoaded;
-    [editor restoreEditorView];
+    NSTextView *input=[editor displayView];
     NSResponder *responder = self.firstResponder;
     if (needsView || !responder || responder == self || responder == self.contentView ||
         ([responder isKindOfClass:NSView.class] && ((NSView *)responder).window != self)) {
-        [self makeFirstResponder:editor.textView];
+        [self makeFirstResponder:input];
     }
 }
 - (void)restoreEditorIfSelected {
     NSWindowTabGroup *group = self.tabGroup;
     if (group.windows.count > 1 && group.selectedWindow != self) return;
     [self prepareEditorForSelection];
+    // Switching in a non-key group need not send becomeKeyWindow or change occlusion.
+    [self scheduleInactiveRelease];
 }
 - (void)becomeKeyWindow {
     [self prepareEditorForSelection];
     [super becomeKeyWindow];
     [self prepareEditorForSelection];
+    [self scheduleInactiveRelease];
+}
+- (void)scheduleInactiveRelease {
     // Allow the native tab transition to finish. A burst of switches keeps
     // its recent layouts until selection settles, then releases inactive ones.
-    if (self.tabGroup.windows.count < 2) return;
-    NSUInteger generation = ++CTTabSelectionGeneration;
+    if (self.tabGroup.windows.count < 2 || self.tabGroup.selectedWindow != self) return;
+    NSUInteger generation = ++_tabSelectionGeneration;
     __weak CTDocumentWindow *weakWindow = self;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 400 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
         CTDocumentWindow *selected = weakWindow;
-        if (generation != CTTabSelectionGeneration || !selected.isKeyWindow) return;
-        [selected restoreEditorIfSelected];
+        if (!selected || generation != selected.tabSelectionGeneration) return;
         NSWindowTabGroup *group = selected.tabGroup;
         if (group.selectedWindow != selected) return;
+        [selected prepareEditorForSelection];
         for (NSWindow *window in group.windows) {
             if (window == selected || window.isKeyWindow || window.attachedSheet ||
                 ![window isKindOfClass:CTDocumentWindow.class]) continue;
@@ -430,6 +643,8 @@ static NSDictionary *CTReadPosition(CTTextDocument *doc, NSURL *url, NSString *t
     if (![pos isKindOfClass:NSDictionary.class]) return nil;
     for (NSString *key in @[@"caret",@"anchor",@"x",@"y",@"markdown"])
         if (![pos[key] isKindOfClass:NSNumber.class]) return nil;
+    if ([pos[@"caret"] unsignedIntegerValue] > text.length || [pos[@"anchor"] unsignedIntegerValue] > text.length ||
+        !isfinite([pos[@"x"] doubleValue]) || !isfinite([pos[@"y"] doubleValue])) return nil;
     return pos;
 }
 static const char *CTScriptsKey = "com.cooltextedit.scripts.v1";
@@ -447,15 +662,78 @@ static NSDictionary *CTReadScripts(CTTextDocument *doc, NSURL *url, NSString *te
         NSRange r=NSRangeFromString(key);
         if (!r.length || ![NSStringFromRange(r) isEqual:key] ||
             (![runs[key] isEqual:@1] && ![runs[key] isEqual:@(-1)])) return @{};
-        if (![runs[key] isKindOfClass:NSNumber.class] || r.location>text.length || r.length>text.length-r.location) return @{};
+        if (![runs[key] isKindOfClass:NSNumber.class] || r.location>text.length || r.length>text.length-r.location ||
+            CFStringIsSurrogateLowCharacter([text characterAtIndex:r.location]) ||
+            CFStringIsSurrogateHighCharacter([text characterAtIndex:NSMaxRange(r)-1])) return @{};
     }
     return runs;
 }
+static NSData *CTDigest(NSData *);
+static NSData *CTDiskDigest(NSURL *url) {
+    if (!url.isFileURL) return nil;
+    // A non-cooperating writer can truncate a file mid-read. Never touch
+    // an invalidated mapping or allocate a second file-sized buffer here.
+    int fd=open(url.fileSystemRepresentation,O_RDONLY|O_CLOEXEC|O_NONBLOCK);
+    if (fd<0) return nil;
+    struct stat status;
+    if (fstat(fd,&status) || !S_ISREG(status.st_mode)) { close(fd); return nil; }
+    CC_SHA256_CTX hash;
+    CC_SHA256_Init(&hash);
+    unsigned char buffer[64*1024];
+    ssize_t n;
+    do {
+        n=read(fd,buffer,sizeof(buffer));
+        if (n>0) CC_SHA256_Update(&hash,buffer,(CC_LONG)n);
+    } while (n>0 || (n<0 && errno==EINTR));
+    close(fd);
+    if (n<0) return nil;
+    unsigned char digest[CC_SHA256_DIGEST_LENGTH];
+    CC_SHA256_Final(digest,&hash);
+    return [NSData dataWithBytes:digest length:sizeof(digest)];
+}
+// Only fields owned by the editor participate. A cursor update is not a content edit.
+static NSDictionary *CTDiskFields(NSURL *url) {
+    if (!url.isFileURL) return @{};
+    const char *path=url.fileSystemRepresentation;
+    NSMutableDictionary *values=nil;
+    for (NSString *key in @[@(CTAlignmentAttribute), @(CTScriptsKey), @"com.cooltextedit.metadata.v1", @"com.apple.TextEncoding"]) {
+        ssize_t size=getxattr(path,key.UTF8String,NULL,0,0,0);
+        if (size<0 && (errno==ENOATTR || errno==ENOTSUP)) continue;
+        if (!values) values=[NSMutableDictionary dictionary];
+        if (size<0 || size>(ssize_t)CTAlignmentLimit) { values[key]=@(size); continue; }
+        NSMutableData *data=[NSMutableData dataWithLength:(NSUInteger)size];
+        values[key]=getxattr(path,key.UTF8String,data.mutableBytes,(size_t)size,0,0)==size ? CTDigest(data) : NSNull.null;
+    }
+    return values ?: @{};
+}
+static BOOL CTSaveConflict(NSError **error) {
+    // AppKit replaces NSFileWriteFileExistsError with misleading overwrite advice.
+    if (error) *error=[NSError errorWithDomain:@"local.cooltextedit.editor.FileConflict" code:1
+        userInfo:@{NSLocalizedDescriptionKey:CTLocalized(@"File changed on disk. Compare versions or use Save As to preserve both.")}];
+    return NO;
+}
+#include "Diff.inc"
+#include "History.inc"
+// Track the actual destination independently of NSDocument's originalContentsURL:
+// in Save As the latter points at the source, not the file being replaced.
+static NSArray *CTDestinationStamp(NSURL *url) {
+    struct stat s;
+    if (stat(url.fileSystemRepresentation,&s)) return errno==ENOENT ? @[] : nil;
+    return @[@(s.st_dev),@(s.st_ino),@(s.st_size),@(s.st_mtimespec.tv_sec),@(s.st_mtimespec.tv_nsec),
+             @(s.st_ctimespec.tv_sec),@(s.st_ctimespec.tv_nsec)];
+}
 @implementation CTTextDocument {
+    NSData *_diskDigest, *_writtenDigest;
+    NSDictionary *_diskFields;
+    NSArray *_noticedVersion;
+    NSURL *_saveDestination;
+    NSArray *_destinationStamp;
+    BOOL _captureOutput;
+    BOOL _checkingDisk, _checkAgain;
     NSDictionary *_initialScripts;
     NSDictionary *_initialAlignments;
     NSString *_initialText;
-    BOOL _presented;
+    BOOL _presented, _recordedClose, _discardedDraft;
     BOOL _cloudSaveRequested;
     BOOL _closePromptPending;
     CTTextFormat _format;
@@ -469,6 +747,7 @@ static NSDictionary *CTReadScripts(CTTextDocument *doc, NSURL *url, NSString *te
 }
 // The editor and decoder expose immutable snapshots. Share the 33-byte
 // header across xattrs without retaining an old document or its UTF-8 data.
+- (NSData *)diskDigest { return _diskDigest; }
 - (NSData *)headerForText:(NSString *)text {
     // CF-backed immutable and mutable strings can share a class. A copy
     // returning another object cannot safely act as an identity key.
@@ -489,13 +768,29 @@ static NSDictionary *CTReadScripts(CTTextDocument *doc, NSURL *url, NSString *te
     }
     return self;
 }
++ (NSArray<NSString *> *)writableTypes { return @[@"public.plain-text",@"net.daringfireball.markdown"]; }
 + (BOOL)autosavesInPlace { return YES; }
 + (BOOL)canConcurrentlyReadDocumentsOfType:(NSString *)typeName { return NO; }
 - (BOOL)readFromURL:(NSURL *)url ofType:(NSString *)type error:(NSError **)error {
+    NSString *identity = CTHistoryIdentity(url);
+    if (!CTMarkdownName(type,url) && ![@[@"txt",@"text"] containsObject:url.pathExtension.lowercaseString]) {
+        NSFileHandle *handle=[NSFileHandle fileHandleForReadingFromURL:url error:error];
+        if (!handle) return NO;
+        NSData *sample=[handle readDataUpToLength:8192 error:error];
+        [handle closeFile];
+        if (!sample) return NO;
+        if (CTLikelyBinary(sample)) {
+            if (error) *error=[NSError errorWithDomain:NSCocoaErrorDomain code:NSFileReadCorruptFileError
+                userInfo:@{NSURLErrorKey:url,NSLocalizedDescriptionKey:CTLocalized(@"The file could not be decoded without losing text.")}];
+            return NO;
+        }
+    }
     _encodingHint = CTEncodingHint(url);
     BOOL success = [super readFromURL:url ofType:type error:error];
     _encodingHint = 0;
     if (success) {
+        self.historyIdentity = identity;
+        _diskFields = CTDiskFields(url);
         self.metadata = CTReadMetadata(url);
         _initialScripts = CTReadScripts(self, url,self.editor.sourceText ?: _initialText);
         if (self.editor) {
@@ -516,6 +811,7 @@ static NSDictionary *CTReadScripts(CTTextDocument *doc, NSURL *url, NSString *te
             userInfo:@{NSLocalizedDescriptionKey: CTLocalized(@"The file could not be decoded without losing text.")}];
         return NO;
     }
+    _diskDigest=CTDigest(data); _noticedVersion=nil;
     _initialAlignments = nil;
     _initialScripts = nil;
     self.metadata = @{};
@@ -530,21 +826,49 @@ static NSDictionary *CTReadScripts(CTTextDocument *doc, NSURL *url, NSString *te
 }
 - (void)savePosition:(NSNotification *)note {
     if (!self.editor || !CTSavedDocument(self) || ![NSUserDefaults.standardUserDefaults boolForKey:@"RememberPosition"]) return;
+    if (self.historyIdentity && ![self.historyIdentity isEqual:CTHistoryIdentity(self.fileURL)]) return;
     NSMutableData *data=[[self headerForText:self.editor.sourceText] mutableCopy];
     [data appendData:[NSPropertyListSerialization dataWithPropertyList:self.editor.readingPosition format:NSPropertyListBinaryFormat_v1_0 options:0 error:nil]];
     setxattr(self.fileURL.fileSystemRepresentation,CTPositionKey,data.bytes,data.length,0,0);
 }
+- (void)loadDraft:(NSDictionary *)tab {
+    self.recoveryOrigin=tab[@"recovered"];
+    _initialText=tab[@"text"];
+    _initialScripts=tab[@"scripts"];
+    NSMutableDictionary *styles=[NSMutableDictionary dictionary];
+    for (NSString *key in tab[@"styles"]) styles[@(key.integerValue)]=tab[@"styles"][key];
+    _initialAlignments=styles;
+    self.metadata=tab[@"metadata"];
+    self.draftName=tab[@"name"];
+    if (self.draftName.length) self.displayName=self.draftName;
+}
 - (void)close {
+    CTCaptureSessionBeforeQuitClose(self);
+    if (!_recordedClose && !_discardedDraft && self.editor && (CTSavedDocument(self) || self.editor.sourceText.length || self.draftName)) {
+        _recordedClose=YES; if (!CTClosedTabs) CTClosedTabs=[NSMutableArray array];
+        NSMutableDictionary *state=[@{@"md":@(self.editor.markdownMode),
+            @"pos":self.editor.readingPosition,@"type":self.fileType ?: @"public.plain-text"} mutableCopy];
+        if (CTSavedDocument(self)) state[@"entry"]=self.fileURL;
+        else {
+            CTSessionStoreDraft(state,self);
+            state[@"title"]=self.displayName;
+        }
+        state[@"folds"]=self.editor.foldedHeadings;
+        [CTClosedTabs addObject:state];
+        if (CTClosedTabs.count>15) [CTClosedTabs removeObjectAtIndex:0];
+    }
+    [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(snapshot) object:nil];
     [self savePosition:nil];
     [self.editor.editorUndoManager removeAllActions];
     [super close];
+    CTCheckpoint(YES);
 }
 - (BOOL)needsFirstSaveClosePrompt {
     return self.isDraft || (!self.fileURL && self.isDocumentEdited);
 }
 - (BOOL)discardUnsavedDraftWithError:(NSError **)error {
     NSURL *url = self.fileURL;
-    if (!url) return YES;
+    if (!url) return _discardedDraft = CTCommitDraftDiscard(self, error);
     if (!self.isDraft || !url.isFileURL) return NO;
 
     // AppKit may already have written an untitled draft to disk. Only
@@ -558,7 +882,8 @@ static NSDictionary *CTReadScripts(CTTextDocument *doc, NSURL *url, NSString *te
         }];
     NSError *failure = coordinationError ?: deletionError;
     if (!failure || ([failure.domain isEqualToString:NSCocoaErrorDomain] &&
-        (failure.code == NSFileNoSuchFileError || failure.code == NSFileReadNoSuchFileError))) return YES;
+        (failure.code == NSFileNoSuchFileError || failure.code == NSFileReadNoSuchFileError)))
+        return _discardedDraft = CTCommitDraftDiscard(self, error);
     if (error) *error = failure;
     return NO;
 }
@@ -630,12 +955,34 @@ static NSDictionary *CTReadScripts(CTTextDocument *doc, NSURL *url, NSString *te
         }];
     }];
 }
+- (NSString *)statusEncoding {
+    NSStringEncoding e=self.outputFormat.encoding;
+    if (e==NSUTF8StringEncoding) return @"UTF-8";
+    if (e==NSWindowsCP1251StringEncoding) return @"Windows-1251";
+    if (e==CTMacCyrillic()) return CTLocalized(@"Mac Cyrillic");
+    return [NSString localizedNameOfStringEncoding:e];
+}
+- (void)selectEncoding:(NSMenuItem *)item {
+    CTTextFormat next={(NSStringEncoding)item.tag,0};
+    if (next.encoding==self.outputFormat.encoding) return;
+    if (!CTEncodeText(self.editor.sourceText,next)) {
+        NSAlert *alert=[NSAlert new];
+        alert.messageText=[NSString stringWithFormat:CTLocalized(@"Some characters cannot be saved in %@."),item.title];
+        [alert beginSheetModalForWindow:self.windowForSheet completionHandler:nil];
+        return;
+    }
+    _format=next;
+    _keepOriginalEncoding=YES;
+    [self updateChangeCount:NSChangeDone];
+    [self.editor updateStatusBar];
+}
 - (CTTextFormat)outputFormat {
     return _savingUTF8 || !_format.encoding ? (CTTextFormat){NSUTF8StringEncoding, 0} : _format;
 }
 - (NSData *)dataOfType:(NSString *)type error:(NSError **)error {
     CTTextFormat format = self.outputFormat;
     NSData *data = CTEncodeText(self.editor.sourceText ?: _initialText ?: @"", format);
+    if (_captureOutput && data) _writtenDigest = CTDigest(data);
     if (!data && error) {
         NSString *name = [NSString localizedNameOfStringEncoding:format.encoding];
         *error = [NSError errorWithDomain:NSCocoaErrorDomain code:NSFileWriteInapplicableStringEncodingError
@@ -660,7 +1007,13 @@ static NSDictionary *CTReadScripts(CTTextDocument *doc, NSURL *url, NSString *te
             return NO;
         }
     }
-    CTWriteEncodingHint(url, self.outputFormat.encoding);
+    CTTextFormat output=self.outputFormat;
+    if (!CTWriteEncodingHint(url, output.encoding) && output.encoding != NSUTF8StringEncoding &&
+        !output.bomLength && output.encoding != NSUTF16StringEncoding && output.encoding != NSUTF32StringEncoding) {
+        if (error) *error=[NSError errorWithDomain:NSCocoaErrorDomain code:NSFileWriteUnknownError
+            userInfo:@{NSLocalizedDescriptionKey:CTLocalized(@"Cannot save the encoding. Choose UTF-8 or another volume.")}];
+        return NO;
+    }
     if (!CTWriteAlignments(self, url, self.editor.sourceText ?: _initialText,
         self.editor ? self.editor.paragraphAlignments : _initialAlignments)) {
         if (error) *error = [NSError errorWithDomain:NSCocoaErrorDomain code:NSFileWriteUnknownError
@@ -669,8 +1022,201 @@ static NSDictionary *CTReadScripts(CTTextDocument *doc, NSURL *url, NSString *te
     }
     return YES;
 }
+- (BOOL)externalChange {
+    if (!_diskDigest || !CTSavedDocument(self)) return NO;
+    NSURL *url=self.fileURL;
+    return (self.historyIdentity && ![self.historyIdentity isEqual:CTHistoryIdentity(url)]) ||
+        (_diskFields && ![_diskFields isEqual:CTDiskFields(url)]) || ![_diskDigest isEqual:CTDiskDigest(url)];
+}
+- (void)runUtility:(NSMenuItem *)item {
+    CTEditor *ed=self.editor;
+    if (item.tag==5 || (item.tag>=8 && item.tag<=11)) {
+        [ed transformVisible:^NSString *(NSString *part, BOOL endsLine) {
+            return CTUtility(part,item.tag);
+        }];
+        return;
+    }
+    BOOL md=ed.markdownMode;
+    if (md) ed.markdownMode=NO;
+    NSTextView *tv=ed.textView;
+    NSRange r=tv.selectedRange;
+    if (!r.length) r=NSMakeRange(0,tv.string.length);
+    NSString *s=[tv.string substringWithRange:r];
+    NSString *result=CTUtility(s,item.tag);
+    if (item.tag>=3 && result && ![result isEqual:s]) [tv insertText:result replacementRange:r];
+    if (md) ed.markdownMode=YES;
+    if (!result || (item.tag<3 && !result.length)) {
+        NSAlert *a=[NSAlert new]; a.messageText=result?CTLocalized(@"No matches"):CTLocalized(@"Invalid JSON");
+        [a runModal]; return;
+    }
+    if (item.tag<3) {
+        CTTextDocument *d=(id)[NSDocumentController.sharedDocumentController openUntitledDocumentAndDisplay:YES error:nil];
+        [d.editor.textView insertText:result replacementRange:NSMakeRange(0,0)];
+    }
+}
+- (void)advancedFind:(NSMenuItem *)item {
+    NSTextView *tv=self.editor.textView;
+    NSScrollView *scroll=tv.enclosingScrollView;
+    NSClipView *clip=scroll.contentView;
+    BOOL atTop=NSMinY(clip.bounds)+clip.contentInsets.top<=.5;
+    CTSearchBar *bar=(id)scroll.findBarView;
+    if (![bar isKindOfClass:CTSearchBar.class]) {
+        bar=[CTSearchBar new];
+        bar.text=tv;
+        if (self.lastSearch) {
+            bar.query.stringValue=self.lastSearch[@"query"];
+            bar.value.stringValue=self.lastSearch[@"value"];
+            bar.regex.state=[self.lastSearch[@"regex"] boolValue];
+            bar.escapes.state=[self.lastSearch[@"escapes"] boolValue];
+            bar.allTabs.state=[self.lastSearch[@"allTabs"] boolValue];
+            self.lastSearch=nil;
+        }
+        scroll.findBarView=bar;
+    }
+    if (!scroll.findBarVisible || !NSEqualRanges(tv.selectedRange,bar.lastHit)) {
+        bar.scope=tv.selectedRange;
+        if (bar.scope.length) bar.allTabs.state=NSControlStateValueOff;
+    }
+    bar.replace.state=item.tag==NSTextFinderActionShowReplaceInterface;
+    [bar resize:nil];
+    scroll.findBarVisible=YES;
+    if (atTop) {
+        [clip scrollToPoint:NSMakePoint(NSMinX(clip.bounds),-NSHeight(bar.frame))];
+        [scroll reflectScrolledClipView:clip];
+    }
+    [tv.window makeFirstResponder:bar.query];
+}
+- (void)comparePrevious:(id)sender {
+    NSString *current=self.editor.sourceText;
+    for (id entry in self.history) {
+        NSString *old=CTVersion(entry)[@"text"];
+        if (old && ![old isEqual:current]) { CTCompare(old,current,self.displayName); return; }
+    }
+    NSAlert *a=[NSAlert new]; a.messageText=CTLocalized(@"No previous version"); [a runModal];
+}
+- (void)compareTab:(id)sender {
+    NSAlert *a=[NSAlert new]; a.messageText=CTLocalized(@"Compare with…");
+    NSPopUpButton *tabs=[[NSPopUpButton alloc] initWithFrame:NSMakeRect(0,0,350,28)];
+    for (CTTextDocument *d in NSDocumentController.sharedDocumentController.documents) {
+        if (d==self || !d.editor) continue;
+        [tabs addItemWithTitle:[NSString stringWithFormat:@"%ld · %@",tabs.numberOfItems+1,d.displayName]];
+        tabs.lastItem.representedObject=d;
+        tabs.lastItem.toolTip=d.fileURL.path;
+    }
+    if (!tabs.numberOfItems) { NSBeep(); return; }
+    a.accessoryView=tabs; [a addButtonWithTitle:CTLocalized(@"Compare")]; [a addButtonWithTitle:CTLocalized(@"Cancel")];
+    if ([a runModal]==NSAlertFirstButtonReturn) {
+        CTTextDocument *d=tabs.selectedItem.representedObject;
+        CTCompare(self.editor.sourceText,d.editor.sourceText,[NSString stringWithFormat:@"%@ → %@",self.displayName,d.displayName]);
+    }
+}
+- (void)compareDisk:(id)sender {
+    NSData *data=[NSData dataWithContentsOfURL:self.fileURL];
+    CTTextFormat format;
+    NSString *text=data ? CTDecodeText(data,0,CTEncodingHint(self.fileURL),&format) : nil;
+    if (text) CTCompare(self.editor.sourceText,text,CTLocalized(@"Local → Disk"));
+    else NSBeep();
+}
+- (void)checkDisk {
+    if (!self.windowForSheet || !_diskDigest || !CTSavedDocument(self)) return;
+    if (_checkingDisk || self.windowForSheet.attachedSheet) { _checkAgain=YES; return; }
+    _checkingDisk=YES;
+    _checkAgain=NO;
+    NSURL *url=self.fileURL;
+    NSData *baseline=_diskDigest;
+    __weak CTTextDocument *weak=self;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY,0),^{
+        NSData *digest=CTDiskDigest(url);
+        NSDictionary *fields=CTDiskFields(url);
+        NSString *identity=CTHistoryIdentity(url);
+        dispatch_async(dispatch_get_main_queue(),^{
+            CTTextDocument *d=weak;
+            if (!d) return;
+            d->_checkingDisk=NO;
+            if (!d.windowForSheet || !CTSavedDocument(d)) return;
+            if (d->_checkAgain || d.windowForSheet.attachedSheet || d->_diskDigest!=baseline || ![url isEqual:d.fileURL]) {
+                [d checkDisk];
+                return;
+            }
+            if (digest) [d handleDiskDigest:digest fields:fields identity:identity];
+        });
+    });
+}
+- (void)sheetEnded:(NSNotification *)notification {
+    if (_checkAgain) dispatch_async(dispatch_get_main_queue(),^{ [self checkDisk]; });
+}
+- (void)handleDiskDigest:(NSData *)digest fields:(NSDictionary *)fields identity:(NSString *)identity {
+    NSArray *version=@[digest, fields, identity ?: @""];
+    if ([_diskDigest isEqual:digest] && (!_diskFields || [_diskFields isEqual:fields]) &&
+        (!self.historyIdentity || [self.historyIdentity isEqual:identity])) { _noticedVersion=nil; return; }
+    if ([_noticedVersion isEqual:version]) return;
+    _noticedVersion=version;
+    if ([NSUserDefaults.standardUserDefaults boolForKey:@"ReloadExternal"] && !self.isDocumentEdited &&
+        !self.hasUnautosavedChanges && !(self.editor.editorViewLoaded && self.editor.textView.hasMarkedText)) {
+        NSError *error=nil;
+        if (![self revertToContentsOfURL:self.fileURL ofType:self.fileType error:&error] && error) [self presentError:error];
+        return;
+    }
+    NSAlert *a=[NSAlert new];
+    a.messageText=[NSString stringWithFormat:CTLocalized(@"%@ — changed on disk"),self.displayName];
+    a.informativeText=CTLocalized(@"Keep your edits with Save As, or revert to the disk version from File.");
+    [a addButtonWithTitle:CTLocalized(@"Keep Local")];
+    [a addButtonWithTitle:CTLocalized(@"Compare…")];
+    [a addButtonWithTitle:CTLocalized(@"Save As…")];
+    [a beginSheetModalForWindow:self.windowForSheet completionHandler:^(NSModalResponse r){
+        if (r==NSAlertSecondButtonReturn) [self compareDisk:nil];
+        if (r==NSAlertThirdButtonReturn) [self saveDocumentAs:nil];
+    }];
+}
+- (void)presentedItemDidChange {
+    dispatch_async(dispatch_get_main_queue(),^{ [self checkDisk]; });
+}
+- (NSError *)willPresentError:(NSError *)error {
+    if ([error.domain isEqual:@"local.cooltextedit.editor.FileConflict"]) {
+        NSMutableDictionary *details=[error.userInfo mutableCopy];
+        details[NSLocalizedRecoverySuggestionErrorKey]=CTLocalized(@"File changed on disk. Compare versions or use Save As to preserve both.");
+        return [NSError errorWithDomain:error.domain code:error.code userInfo:details];
+    }
+    return [super willPresentError:error];
+}
+- (BOOL)writeToURL:(NSURL *)url ofType:(NSString *)type forSaveOperation:(NSSaveOperationType)operation
+    originalContentsURL:(NSURL *)original error:(NSError **)error {
+    if (![super writeToURL:url ofType:type forSaveOperation:operation originalContentsURL:original error:error]) return NO;
+    // Revalidate after serialization and xattrs, while AppKit still owns the
+    // temporary file. An uncoordinated writer can race even a coordinated save.
+    if (_saveDestination && ![url.standardizedURL isEqual:_saveDestination.standardizedURL] &&
+        ![_destinationStamp isEqual:CTDestinationStamp(_saveDestination)])
+        return CTSaveConflict(error);
+    return YES;
+}
 - (BOOL)writeSafelyToURL:(NSURL *)url ofType:(NSString *)type forSaveOperation:(NSSaveOperationType)operation error:(NSError **)error {
-    if (![super writeSafelyToURL:url ofType:type forSaveOperation:operation error:error]) return NO;
+    BOOL sameFile = [url.standardizedURL isEqual:self.fileURL.standardizedURL];
+    NSArray *stamp=url.isFileURL ? CTDestinationStamp(url) : nil;
+    if (sameFile && [self externalChange]) return CTSaveConflict(error);
+    BOOL updatesDocument = operation==NSSaveOperation || operation==NSSaveAsOperation || operation==NSAutosaveInPlaceOperation;
+    NSString *prior = sameFile ? self.historyIdentity : nil;
+    _saveDestination=stamp ? url : nil;
+    _destinationStamp=stamp;
+    _captureOutput = updatesDocument;
+    _writtenDigest = nil;
+    BOOL success=[super writeSafelyToURL:url ofType:type forSaveOperation:operation error:error];
+    _saveDestination=nil;
+    _destinationStamp=nil;
+    _captureOutput=NO;
+    if (!success) return NO;
+    if (updatesDocument) {
+        // Never accept another process's bytes as our newly saved baseline.
+        if (!_writtenDigest || ![_writtenDigest isEqual:CTDiskDigest(url)]) return CTSaveConflict(error);
+        if (prior) CTHistoryContinue(prior, url);
+        self.recoveryOrigin=nil;
+        self.historyIdentity = CTHistoryIdentity(url);
+        _diskDigest=_writtenDigest; _noticedVersion=nil;
+        _diskFields=CTDiskFields(url);
+        if (self.editor) {
+            __weak CTTextDocument *weak=self;
+            dispatch_async(dispatch_get_main_queue(),^{ [weak snapshot]; });
+        }
+    }
     NSDictionary *styles = self.editor ? self.editor.paragraphAlignments : _initialAlignments;
     NSDictionary *runs = self.editor ? self.editor.scripts : _initialScripts;
     const char *path = url.fileSystemRepresentation;
@@ -686,6 +1232,7 @@ static NSDictionary *CTReadScripts(CTTextDocument *doc, NSURL *url, NSString *te
             userInfo:@{NSLocalizedDescriptionKey: CTLocalized(@"Text saved, but old metadata could not be removed.")}];
         return NO;
     }
+    if (updatesDocument) _diskFields=CTDiskFields(url);
     return YES;
 }
 - (void)changeMetadata:(NSDictionary *)values {
@@ -693,6 +1240,9 @@ static NSDictionary *CTReadScripts(CTTextDocument *doc, NSURL *url, NSString *te
     [[self.undoManager prepareWithInvocationTarget:self] changeMetadata:self.metadata ?: @{}];
     [self.undoManager setActionName:CTLocalized(@"Edit Metadata")];
     self.metadata = values;
+}
+- (void)showStatistics:(id)sender {
+    CTShowStatistics(self.editor.textView,self.editor.sourceText,self.outputFormat);
 }
 - (IBAction)showWordCount:(id)sender {
     CTShowWordCount(self.editor.textView);
@@ -712,6 +1262,8 @@ static NSDictionary *CTReadScripts(CTTextDocument *doc, NSURL *url, NSString *te
     if (!success && error) [self presentError:error];
 }
 - (BOOL)validateUserInterfaceItem:(id<NSValidatedUserInterfaceItem>)item {
+    if (item.action==@selector(compareTab:)) return NSDocumentController.sharedDocumentController.documents.count>1;
+    if (item.action==@selector(compareDisk:)) return CTSavedDocument(self);
     if (item.action == @selector(reopenWithEncoding:)) {
         if ([(id)item isKindOfClass:NSMenuItem.class]) {
             ((NSMenuItem *)item).state = (NSStringEncoding)item.tag == self.outputFormat.encoding ?
@@ -725,6 +1277,7 @@ static NSDictionary *CTReadScripts(CTTextDocument *doc, NSURL *url, NSString *te
 }
 - (void)document:(NSDocument *)document didSaveAsUTF8:(BOOL)saved contextInfo:(void *)context {
     if (saved) _format = (CTTextFormat){NSUTF8StringEncoding, 0};
+    [self.editor updateStatusBar];
     _savingUTF8 = NO;
 }
 - (IBAction)saveDocument:(id)sender {
@@ -812,16 +1365,31 @@ static NSDictionary *CTReadScripts(CTTextDocument *doc, NSURL *url, NSString *te
     _initialText = nil;
     self.editor.markdownMode = CTMarkdownName(self.fileType, self.fileURL);
     __weak CTTextDocument *weakDocument=self;
-    self.editor.changeHandler=^{ [weakDocument updateAutomaticName]; };
+    self.editor.changeHandler=^{
+        CTTextDocument *d=weakDocument;
+        if (!d) return;
+        [d updateAutomaticName];
+        if ([NSApp.delegate isKindOfClass:CTApplicationDelegate.class]) [(CTApplicationDelegate *)NSApp.delegate scheduleCheckpoint:nil];
+        [NSObject cancelPreviousPerformRequestsWithTarget:d selector:@selector(snapshot) object:nil];
+        [d performSelector:@selector(snapshot) withObject:nil afterDelay:8];
+    };
+    if (CTSavedDocument(self)) [self snapshot];
     self.undoManager = self.editor.editorUndoManager;
     CTDocumentWindow *window = [[CTDocumentWindow alloc] initWithContentRect:NSMakeRect(0, 0, 720, 540)
         styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable
         backing:NSBackingStoreBuffered defer:YES];
+    [window registerForDraggedTypes:@[NSPasteboardTypeFileURL]];
     window.animationBehavior = NSWindowAnimationBehaviorNone;
     window.minSize = NSMakeSize(360, 240);
+    for (NSNotificationName name in @[NSWindowDidUpdateNotification, NSWindowDidResizeNotification,
+                                      NSWindowDidBecomeKeyNotification]) {
+        [NSNotificationCenter.defaultCenter addObserver:window selector:@selector(layoutDocumentTabs:)
+            name:name object:window];
+    }
     window.tabbingIdentifier = CTTabIdentifier;
     window.tabbingMode = NSWindowTabbingModePreferred;
     window.contentViewController = self.editor;
+    [window applyTabStyle];
     [self.editor restoreReadingPosition:CTReadPosition(self, self.fileURL,self.editor.sourceText)];
 
     if (![window setFrameUsingName:CTEditorFrameName]) [window center];
@@ -834,6 +1402,20 @@ static NSDictionary *CTReadScripts(CTTextDocument *doc, NSURL *url, NSString *te
         name:NSWindowWillEnterFullScreenNotification object:window];
     [NSNotificationCenter.defaultCenter addObserver:window selector:@selector(editorOcclusionChanged:)
         name:NSWindowDidChangeOcclusionStateNotification object:window];
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(sheetEnded:)
+        name:NSWindowDidEndSheetNotification object:window];
+}
+- (void)appendDroppedTabTo:(NSWindow *)target {
+    if (!self.windowControllers.count) [self makeWindowControllers];
+    NSWindow *child=self.windowControllers.firstObject.window;
+    if (!child || child==target || _presented || child.visible || child.tabGroup.windows.count>1) return;
+    NSWindowTabGroup *group=target.tabGroup;
+    if (group) [group insertWindow:child atIndex:group.windows.count];
+    else [target addTabbedWindow:child ordered:NSWindowAbove];
+    if ([target.tabGroup.windows containsObject:child]) {
+        _presented=YES;
+        target.tabGroup.selectedWindow=child;
+    }
 }
 - (void)showAsTabBelow:(NSWindow *)front {
     if (!self.windowControllers.count) [self makeWindowControllers];
@@ -858,7 +1440,7 @@ static NSDictionary *CTReadScripts(CTTextDocument *doc, NSURL *url, NSString *te
     NSWindow *window = self.windowControllers.firstObject.window;
     if (!_presented && window) {
         _presented = YES;
-        if ([previous isKindOfClass:CTDocumentWindow.class] && previous != window &&
+        if (window.tabGroup.windows.count <= 1 && [previous isKindOfClass:CTDocumentWindow.class] && previous != window &&
             ![previous.tabGroup.windows containsObject:window]) {
             [previous addTabbedWindow:window ordered:NSWindowAbove];
         }
@@ -971,10 +1553,15 @@ static void CTBuildMenu(CTApplicationDelegate *delegate) {
     // Keep the submenu discoverable before its first update.
     [other addItemWithTitle:CTLocalized(@"Loading…") action:NULL keyEquivalent:@""];
     CTSeparator(file);
+    CTItem(file, CTLocalized(@"Reopen Closed Tab"), @selector(reopenTab:), @"t", cmd|shift, delegate);
     CTItem(file, CTLocalized(@"Close"), @selector(performClose:), @"w", cmd, nil);
     CTItem(file, CTLocalized(@"Rename…"), @selector(renameDocument:), @"", 0, nil);
     CTItem(file, CTLocalized(@"Move To…"), @selector(moveDocument:), @"", 0, nil);
     CTItem(file, CTLocalized(@"Metadata…"), @selector(showMetadata:), @"", 0, nil);
+    CTItem(file,CTLocalized(@"Compare with Tab…"),@selector(compareTab:),@"",0,nil);
+    CTItem(file,CTLocalized(@"Compare with Previous Version…"),@selector(comparePrevious:),@"",0,nil);
+    CTItem(file,CTLocalized(@"Local History…"),@selector(showHistory:),@"",0,nil);
+    CTItem(file, CTLocalized(@"Compare with Disk…"), @selector(compareDisk:), @"",0,nil);
     CTItem(file, CTLocalized(@"Revert To Saved…"), @selector(revertDocumentToSaved:), @"", 0, nil);
     CTSeparator(file);
     CTItem(file, CTLocalized(@"Page Setup…"), @selector(runPageLayout:), @"p", cmd|shift, nil);
@@ -999,9 +1586,8 @@ static void CTBuildMenu(CTApplicationDelegate *delegate) {
     CTSeparator(edit);
     CTItem(edit, CTLocalized(@"Word Count…"), @selector(showWordCount:), @"c", cmd|shift, nil);
     NSMenu *find = CTSubmenu(edit, CTLocalized(@"Find"));
-    CTItem(find, CTLocalized(@"Find…"), @selector(performTextFinderAction:), @"f", cmd, nil).tag = NSTextFinderActionShowFindInterface;
-    CTItem(find, CTLocalized(@"Find and Replace…"), @selector(performTextFinderAction:), @"g", cmd, nil).tag = NSTextFinderActionShowReplaceInterface;
-    CTItem(find, CTLocalized(@"Use Selection for Find"), @selector(performTextFinderAction:), @"e", cmd|opt, nil).tag = NSTextFinderActionSetSearchString;
+    CTItem(find, CTLocalized(@"Find…"), @selector(advancedFind:), @"f", cmd, nil).tag = NSTextFinderActionShowFindInterface;
+    CTItem(find, CTLocalized(@"Find and Replace…"), @selector(advancedFind:), @"g", cmd, nil).tag = NSTextFinderActionShowReplaceInterface;
     CTItem(find, CTLocalized(@"Jump to Selection"), @selector(centerSelectionInVisibleArea:), @"j", cmd|opt, nil);
     CTItem(edit, CTLocalized(@"Go to Line…"), @selector(goToLine:), @"", 0, nil);
     CTSeparator(edit);
@@ -1018,6 +1604,18 @@ static void CTBuildMenu(CTApplicationDelegate *delegate) {
     CTItem(edit, CTLocalized(@"Emoji & Symbols"), @selector(orderFrontCharacterPalette:), @" ", cmd|ctrl, NSApp);
 
     NSMenu *tools = CTSubmenu(bar, CTLocalized(@"Tools"));
+    NSMenu *extract=CTSubmenu(tools,CTLocalized(@"Extract"));
+    NSInteger op=0;
+    for (NSString *name in @[@"Links",@"Email Addresses",@"Numbers"])
+        CTItem(extract,CTLocalized(name),@selector(runUtility:),@"",0,nil).tag=op++;
+    NSMenu *convert=CTSubmenu(tools,CTLocalized(@"Convert"));
+    for (NSString *name in @[@"Remove HTML Tags",@"Remove Markdown",@"Fix Keyboard Layout (EN ↔ RU)",@"Minify JSON",@"Format JSON"])
+        CTItem(convert,CTLocalized(name),@selector(runUtility:),@"",0,nil).tag=op++;
+    CTSeparator(tools);
+    CTItem(convert,CTLocalized(@"Spaces to Tabs"),@selector(runUtility:),@"",0,nil).tag=12;
+    NSMenu *typography=CTSubmenu(tools,CTLocalized(@"Typography"));
+    for (NSString *name in @[@"Smart Quotes",@"Em Dashes",@"Nonbreaking Spaces",@"Ellipses"])
+        CTItem(typography,CTLocalized(name),@selector(runUtility:),@"",0,nil).tag=op++;
     NSMenu *cases = CTSubmenu(tools, CTLocalized(@"Change Case"));
     NSInteger operation = 0;
     for (NSString *title in @[CTLocalized(@"Uppercase"), CTLocalized(@"Lowercase"), CTLocalized(@"Sentence case"), CTLocalized(@"Title Case"), CTLocalized(@"Invert Case")])
@@ -1049,6 +1647,11 @@ static void CTBuildMenu(CTApplicationDelegate *delegate) {
     CTItem(format, CTLocalized(@"Justify"), @selector(alignParagraph:), @"j", cmd, nil).tag = NSTextAlignmentJustified;
 
     NSMenu *view = CTSubmenu(bar, CTLocalized(@"View"));
+    for (NSString *title in @[@"Highlight Current Line",@"Show Invisible Characters",@"Show Line Endings",@"Focus Mode",@"Typewriter Mode"]) {
+        NSMenuItem *item=CTItem(view,CTLocalized(title),@selector(toggleDisplay:),@"",0,delegate);
+        item.representedObject=title;
+    }
+    CTItem(view,CTLocalized(@"Text Layout…"),@selector(displayOptions:),@"",0,delegate);
     CTItem(view, CTLocalized(@"Pin Tab"), @selector(togglePin:), @"", 0, nil);
     CTSeparator(view);
     CTItem(view, CTLocalized(@"Show Line Numbers"), @selector(toggleNumbers:), @"", 0, delegate);
@@ -1079,6 +1682,7 @@ static void CTBuildMenu(CTApplicationDelegate *delegate) {
     CTItem(window, CTLocalized(@"Bring All to Front"), @selector(arrangeInFront:), @"", 0, NSApp);
     NSMenu *help = CTSubmenu(bar, CTLocalized(@"Help"));
     NSApp.helpMenu = help;
+    CTItem(help, CTLocalized(@"Welcome to BetterTextEdit"), @selector(welcomeTour:), @"", 0, delegate);
     CTItem(help, CTLocalized(@"BetterTextEdit Help"), @selector(showHelp:), @"?", cmd, delegate);
     NSApp.mainMenu = bar;
 }
@@ -1097,7 +1701,70 @@ static BOOL CTChangeTab(NSWindow *window, BOOL backwards) {
     return YES;
 }
 
+#include "Session.inc"
+#include "Integration.inc"
+#include "Onboarding.inc"
 @implementation CTApplicationDelegate
+- (void)welcomeTour:(id)sender {
+    if (!self.welcome) self.welcome=[[CTWelcome alloc] initWithOwner:self];
+    [self.welcome.window makeKeyAndOrderFront:nil];
+}
+- (void)interruptWelcome {
+    self.externalRequest=YES;
+    [self.welcome close];
+}
+- (void)dealloc {
+    [_checkpointTimer invalidate];
+    if (_shortcutMonitor) [NSEvent removeMonitor:_shortcutMonitor];
+}
+- (void)reopenTab:(id)sender {
+    NSDictionary *state=CTClosedTabs.lastObject;
+    if (!state) return;
+    [CTClosedTabs removeLastObject];
+    NSDocumentController *dc=NSDocumentController.sharedDocumentController;
+    id entry=state[@"entry"];
+    void (^restore)(CTTextDocument *)=^(CTTextDocument *d){
+        [d makeWindowControllers];
+        d.editor.foldedHeadings=state[@"folds"];
+        d.editor.markdownMode=[state[@"md"] boolValue];
+        [d showWindows];
+        [d.editor restoreReadingPosition:state[@"pos"]];
+    };
+    if ([entry isKindOfClass:NSURL.class]) {
+        [dc openDocumentWithContentsOfURL:entry display:NO completionHandler:^(NSDocument *d,BOOL open,NSError *error){
+            if (error) {
+                // Let the user retry after a disconnected volume becomes available.
+                [CTClosedTabs addObject:state];
+                [NSApp presentError:error];
+            } else if (open) [d showWindows];
+            else restore((id)d);
+        }];
+    } else {
+        CTTextDocument *draft=[[CTTextDocument alloc] initWithType:state[@"type"] error:nil];
+        if (!draft) { [CTClosedTabs addObject:state]; NSBeep(); return; }
+        [draft loadDraft:state];
+        draft.displayName=state[@"title"];
+        [dc addDocument:draft];
+        restore(draft);
+        [draft updateChangeCount:NSChangeDone];
+    }
+}
+- (instancetype)init {
+    self = [super init];
+    if (self && NSBundle.mainBundle.bundleIdentifier) {
+        NSDictionary *saved=[NSUserDefaults.standardUserDefaults persistentDomainForName:NSBundle.mainBundle.bundleIdentifier];
+        for (NSString *key in @[@"IntegrationOffered",@"AppleLanguages",@"StatusBar",@"LineNumbers",@"NSWindow Frame CoolTextEditEditor",@"RestoreSession",@"RestoreDrafts",@"AutomaticName",CTTabDragSpaceKey,CTClassicTabsKey,CTTabWidthKey,@"Appearance"])
+            if (saved[key]) { _upgrading=YES; break; }
+    }
+    if (self) [NSUserDefaults.standardUserDefaults registerDefaults:@{
+        CTTabDragSpaceKey:@YES, CTClassicTabsKey:@NO, @"ReloadExternal":@YES,
+        @"RestoreSession":@YES, @"RestoreDrafts":@YES, @"RememberPosition":@YES,
+        @"AutomaticName":@YES, @"StatusBar":@NO, @"PreviewAll":@NO,
+        @"DisableLists":@YES, @"Highlight Current Line":@NO, @"LineNumbers":@NO,
+        CTDisableLineWrapKey:@NO, @"DisableHorizontalFollow":@NO
+    }];
+    return self;
+}
 - (void)menuNeedsUpdate:(NSMenu *)menu {
     if (menu != self.otherEncodings) return;
     menu.delegate = nil;
@@ -1108,6 +1775,11 @@ static BOOL CTChangeTab(NSWindow *window, BOOL backwards) {
     }
 }
 - (void)applicationWillTerminate:(NSNotification *)notification {
+    [NSAppleEventManager.sharedAppleEventManager removeEventHandlerForEventClass:kInternetEventClass andEventID:kAEGetURL];
+    CTFinalizeSessionOnQuit();
+    [self.checkpointTimer invalidate];
+    if (self.shortcutMonitor) [NSEvent removeMonitor:self.shortcutMonitor];
+    self.shortcutMonitor=nil;
     [NSApp removeObserver:self forKeyPath:@"effectiveAppearance" context:&CTIconContext];
     for (CTTextDocument *doc in NSDocumentController.sharedDocumentController.documents) [doc savePosition:nil];
     NSWindow *window = NSApp.mainWindow;
@@ -1118,6 +1790,10 @@ static BOOL CTChangeTab(NSWindow *window, BOOL backwards) {
     NSWindow *window = NSApp.mainWindow;
     if ([window isKindOfClass:CTDocumentWindow.class])
         [(CTDocumentWindow *)window rememberFrame:nil];
+    if (CTSessionEnabled() && ![sender isKindOfClass:CTDocumentWindow.class]) {
+        [NSApp terminate:sender];
+        return;
+    }
     NSArray<NSDocument *> *documents = NSDocumentController.sharedDocumentController.documents;
     CTTextDocument *document = (CTTextDocument *)documents.firstObject;
     if (documents.count != 1 || ![document isKindOfClass:CTTextDocument.class]) {
@@ -1145,45 +1821,79 @@ static BOOL CTChangeTab(NSWindow *window, BOOL backwards) {
     [document close];
     dispatch_async(dispatch_get_main_queue(), ^{ [NSApp terminate:nil]; });
 }
+- (void)showOpenedDocuments:(NSOrderedSet<NSDocument *> *)opened {
+    NSDocumentController *controller = NSDocumentController.sharedDocumentController;
+    CTTextDocument *primary = nil;
+    for (NSDocument *item in opened.reverseObjectEnumerator) @autoreleasepool {
+        if (![controller.documents containsObject:item]) continue;
+        if (![item isKindOfClass:CTTextDocument.class]) {
+            if (!item.windowControllers.count) [item makeWindowControllers];
+            [item showWindows];
+        } else if (!primary) {
+            primary = (CTTextDocument *)item;
+            if (!primary.windowControllers.count) [primary makeWindowControllers];
+        } else {
+            [(CTTextDocument *)item showAsTabBelow:primary.windowControllers.firstObject.window];
+        }
+    }
+    // Assemble the native group before laying out its visible window.
+    [primary showWindows];
+}
+- (void)presentLaunchDocumentsIfReady {
+    if (self.launchPaths.count || self.pendingLaunchOpens || !self.launchDocuments) return;
+    NSOrderedSet *documents = self.launchDocuments;
+    self.launchDocuments = nil;
+    [self showOpenedDocuments:documents];
+}
 // A fresh multi-file open needs only one visible editor. Keep NSDocument's
 // reading and error handling, then attach the other windows as inactive tabs.
 - (void)application:(NSApplication *)app openFiles:(NSArray<NSString *> *)paths {
+    [self openPaths:paths replyingTo:app];
+}
+- (void)openPaths:(NSArray<NSString *> *)paths replyingTo:(NSApplication *)app {
     NSDocumentController *controller = NSDocumentController.sharedDocumentController;
+    [self interruptWelcome];
     BOOL batch = paths.count > 1 && !controller.documents.count;
+    // AppKit can deliver argv as separate Open Documents events before
+    // applicationDidFinishLaunching. Reply to each event, but present once.
+    BOOL launchBatch = app && self.launchPaths.count > 1;
+    if (launchBatch && !self.launchDocuments) self.launchDocuments = [NSMutableOrderedSet orderedSet];
     NSMutableOrderedSet<NSDocument *> *opened = [NSMutableOrderedSet orderedSet];
     __block NSUInteger remaining = paths.count;
     __block NSApplicationDelegateReply reply = NSApplicationDelegateReplySuccess;
     if (!remaining) { [app replyToOpenOrPrint:NSApplicationDelegateReplyFailure]; return; }
     for (NSString *path in paths) {
-        [controller openDocumentWithContentsOfURL:[NSURL fileURLWithPath:path] display:!batch
+        BOOL supplied = app && [self.launchPaths containsObject:path];
+        if (supplied) {
+            if (!self.deliveredLaunchPaths) self.deliveredLaunchPaths = [NSMutableSet set];
+            [self.deliveredLaunchPaths addObject:path];
+        }
+        BOOL deferred = supplied && launchBatch;
+        if (deferred) self.pendingLaunchOpens++;
+        self.pendingFileOpens++;
+        [controller openDocumentWithContentsOfURL:[NSURL fileURLWithPath:path] display:!(batch || deferred)
             completionHandler:^(NSDocument *doc, BOOL already, NSError *error) {
-                if (batch && doc) [opened addObject:doc];
+                self.pendingFileOpens--;
+                if (deferred) {
+                    if (doc) [self.launchDocuments addObject:doc];
+                    self.pendingLaunchOpens--;
+                    [self presentLaunchDocumentsIfReady];
+                } else if (batch && doc) [opened addObject:doc];
                 if (!doc) {
                     if ([error.domain isEqual:NSCocoaErrorDomain] && error.code == NSUserCancelledError) {
                         if (reply == NSApplicationDelegateReplySuccess) reply = NSApplicationDelegateReplyCancel;
                     } else {
                         reply = NSApplicationDelegateReplyFailure;
-                        if (error) [app presentError:error];
+                        if (error) [NSApp presentError:error];
                     }
                 }
                 if (--remaining) return;
-                NSWindow *front = nil;
-                for (NSDocument *item in opened.reverseObjectEnumerator) {
-                    if (![controller.documents containsObject:item]) continue;
-                    if (front && [item isKindOfClass:CTTextDocument.class]) {
-                        [(CTTextDocument *)item showAsTabBelow:front];
-                    } else {
-                        if (!item.windowControllers.count) [item makeWindowControllers];
-                        [item showWindows];
-                        NSWindow *window = item.windowControllers.firstObject.window;
-                        if ([window isKindOfClass:CTDocumentWindow.class]) front = window;
-                    }
-                }
+                if (opened.count) [self showOpenedDocuments:opened];
                 [app replyToOpenOrPrint:reply];
             }];
     }
 }
-- (BOOL)applicationShouldOpenUntitledFile:(NSApplication *)sender { return self.launchPaths.count == 0; }
+- (BOOL)applicationShouldOpenUntitledFile:(NSApplication *)sender { return !self.launchPaths.count && !CTSessionEnabled(); }
 static char CTIconContext;
 - (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context {
     if (context != &CTIconContext) {
@@ -1208,20 +1918,43 @@ static char CTIconContext;
 - (void)applicationWillFinishLaunching:(NSNotification *)notification {
     NSInteger theme = [NSUserDefaults.standardUserDefaults integerForKey:@"Appearance"];
     [self applyTheme:theme];
+    [NSAppleEventManager.sharedAppleEventManager setEventHandler:self
+        andSelector:@selector(handleCommandURL:reply:) forEventClass:kInternetEventClass andEventID:kAEGetURL];
+    NSApp.servicesProvider=self;
+    [self updateMenuIcon];
 }
 - (void)applicationDidFinishLaunching:(NSNotification *)notification {
     [NSApp addObserver:self forKeyPath:@"effectiveAppearance" options:0 context:&CTIconContext];
     // Let AppKit start opening the launch documents before drawing the Dock tile.
     dispatch_async(dispatch_get_main_queue(), ^{ [self updateDockIcon]; });
     if (!NSApp.active) [NSApp activate];
-    for (NSString *path in self.launchPaths) {
-        [NSDocumentController.sharedDocumentController openDocumentWithContentsOfURL:[NSURL fileURLWithPath:path]
-            display:YES completionHandler:^(NSDocument *doc, BOOL already, NSError *error) {
-                if (error) [NSApp presentError:error];
-            }];
+    if (CTSessionEnabled()) {
+        NSArray *saved=CTLatestSession();
+        if (saved.count) self.externalRequest=YES;
+        CTRestoreSession(saved);
+        if (!self.pendingFileOpens && !self.launchPaths.count && !NSDocumentController.sharedDocumentController.documents.count)
+            [NSDocumentController.sharedDocumentController openUntitledDocumentAndDisplay:YES error:nil];
     }
+    NSMutableArray *remaining = [self.launchPaths mutableCopy];
+    if (self.deliveredLaunchPaths.count) [remaining removeObjectsInArray:self.deliveredLaunchPaths.allObjects];
+    self.deliveredLaunchPaths = nil;
     self.launchPaths = @[];
-    [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyDown handler:^NSEvent *(NSEvent *event) {
+    [self presentLaunchDocumentsIfReady];
+    if (remaining.count) [self openPaths:remaining replyingTo:nil];
+    [self configureCheckpoints];
+    NSUserDefaults *defaults=NSUserDefaults.standardUserDefaults;
+    if (![defaults boolForKey:@"IntegrationOffered"] && [NSBundle.mainBundle.bundleIdentifier isEqual:@"local.cooltextedit.editor"] && ![defaults boolForKey:@"ApplePersistenceIgnoreState"]) {
+        [defaults setBool:YES forKey:@"IntegrationOffered"];
+        if (!self.upgrading && NSProcessInfo.processInfo.arguments.count==1 && !self.externalRequest)
+            dispatch_async(dispatch_get_main_queue(), ^{
+                NSArray *docs=NSDocumentController.sharedDocumentController.documents;
+                NSDocument *doc=docs.firstObject;
+                if (!self.externalRequest && docs.count<=1 && !doc.fileURL && !doc.documentEdited && !doc.windowForSheet.attachedSheet)
+                    [self welcomeTour:nil];
+            });
+    }
+    __weak CTApplicationDelegate *weakDelegate=self;
+    self.shortcutMonitor=[NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyDown handler:^NSEvent *(NSEvent *event) {
         if (![event.window isKindOfClass:CTDocumentWindow.class] || event.window.attachedSheet) return event;
         NSEventModifierFlags modifiers = event.modifierFlags & (NSEventModifierFlagControl | NSEventModifierFlagCommand | NSEventModifierFlagShift | NSEventModifierFlagOption);
         if (modifiers == (NSEventModifierFlagCommand | NSEventModifierFlagShift) &&
@@ -1236,7 +1969,7 @@ static char CTIconContext;
             if ([(CTDocumentWindow *)event.window pinned]) { NSBeep(); return nil; }
             NSArray *documents = NSDocumentController.sharedDocumentController.documents;
             if (documents.count == 1 && documents.firstObject == event.window.windowController.document)
-                [self quit:event.window];
+                [weakDelegate quit:event.window];
             else
                 [event.window performClose:nil];
             return nil;
@@ -1310,14 +2043,94 @@ static char CTIconContext;
             [self refreshSettings];
         });
 }
+- (void)scheduleCheckpoint:(NSNotification *)note {
+    if (note && ![note.object isKindOfClass:CTDocumentWindow.class]) return;
+    if (self.checkpointTimer.valid || !CTSessionEnabled() || CTQuitting) return;
+    self.checkpointTimer=[NSTimer scheduledTimerWithTimeInterval:15 repeats:NO block:^(NSTimer *t){ CTCheckpoint(NO); }];
+    self.checkpointTimer.tolerance=2;
+}
+- (void)configureCheckpoints {
+    for (NSString *name in @[NSWindowDidBecomeKeyNotification,NSWindowDidMoveNotification,NSWindowDidResizeNotification]) {
+        [NSNotificationCenter.defaultCenter removeObserver:self name:name object:nil];
+        if (CTSessionEnabled()) [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(scheduleCheckpoint:) name:name object:nil];
+    }
+    [self.checkpointTimer invalidate];
+    self.checkpointTimer=nil;
+    if (CTSessionEnabled()) {
+        [self scheduleCheckpoint:nil];
+    }
+}
+- (void)updateDraftSwitch {
+    for (NSView *v in self.settingsWindow.contentView.subviews)
+        if ([v.identifier isEqual:@"RestoreDrafts"]) [(NSSwitch *)v setEnabled:CTSessionEnabled()];
+}
+- (void)toggleDisplay:(NSMenuItem *)item {
+    NSUserDefaults *p=NSUserDefaults.standardUserDefaults;
+    NSString *key=item.representedObject;
+    [p setBool:![p boolForKey:key] forKey:key];
+    for (CTTextDocument *d in NSDocumentController.sharedDocumentController.documents)
+        if (d.editor.editorViewLoaded) {
+            if ([key isEqual:@"Typewriter Mode"]) [d.editor refreshTypingMode];
+            d.editor.textView.needsDisplay=YES;
+        }
+}
+- (void)displayOptions:(id)sender {
+    NSAlert *a=[NSAlert new]; a.messageText=CTLocalized(@"Text Layout…");
+    NSArray *keys=@[@"LineGap",@"ParagraphGap",@"MarginX",@"MarginY",@"MaxColumns"];
+    NSArray *labels=@[@"Line spacing (pt)",@"Paragraph spacing (pt)",@"Horizontal inset (pt)",@"Vertical inset (pt)",@"Wrap at columns (0 = window)"];
+    NSView *body=[[NSView alloc] initWithFrame:NSMakeRect(0,0,350,170)];
+    NSMutableArray *fields=[NSMutableArray array];
+    NSUserDefaults *defaults=NSUserDefaults.standardUserDefaults;
+    for (NSInteger i=0;i<5;i++) {
+        NSTextField *label=[NSTextField labelWithString:CTLocalized(labels[i])];
+        label.frame=NSMakeRect(0,139-33*i,250,22); [body addSubview:label];
+        NSTextField *field=[[NSTextField alloc] initWithFrame:NSMakeRect(255,140-33*i,88,24)];
+        field.accessibilityLabel=CTLocalized(labels[i]);
+        field.integerValue=[defaults objectForKey:keys[i]]?[defaults integerForKey:keys[i]]:(i==2||i==3?5:0);
+        [fields addObject:field]; [body addSubview:field];
+    }
+    a.accessoryView=body;
+    [a addButtonWithTitle:CTLocalized(@"Apply")]; [a addButtonWithTitle:CTLocalized(@"Cancel")]; [a addButtonWithTitle:CTLocalized(@"Reset")];
+    NSInteger response=[a runModal];
+    if (response!=NSAlertFirstButtonReturn && response!=NSAlertThirdButtonReturn) return;
+    for (NSInteger i=0;i<5;i++) {
+        NSInteger n=[fields[i] integerValue];
+        if (response==NSAlertThirdButtonReturn) [defaults removeObjectForKey:keys[i]];
+        else [defaults setInteger:MAX(0,MIN(n,i==4?1000:100)) forKey:keys[i]];
+    }
+    for (CTTextDocument *doc in NSDocumentController.sharedDocumentController.documents) [doc.editor updateTabWidth];
+}
 - (void)toggleGeneral:(NSSwitch *)sender {
     [NSUserDefaults.standardUserDefaults setBool:sender.state==NSControlStateValueOn forKey:sender.identifier];
+    if ([sender.identifier isEqual:CTClassicTabsKey]) {
+        self.tabSpaceControl.enabled = sender.state == NSControlStateValueOff;
+        for (NSWindow *window in NSApp.windows)
+            if ([window isKindOfClass:CTDocumentWindow.class]) [(CTDocumentWindow *)window applyTabStyle];
+    }
+    if ([sender.identifier isEqual:CTTabDragSpaceKey]) {
+        for (NSWindow *window in NSApp.windows)
+            if ([window isKindOfClass:CTDocumentWindow.class]) [(CTDocumentWindow *)window layoutDocumentTabs:nil];
+    }
+    [self updateDraftSwitch];
+    if ([sender.identifier isEqual:@"RestoreSession"] || [sender.identifier isEqual:@"RestoreDrafts"]) {
+        [self configureCheckpoints];
+        if (CTSessionEnabled()) CTCheckpoint(YES);
+        else {
+            CTLastSnapshot=nil;
+            dispatch_sync(CTSessionQueue(), ^{
+                [NSFileManager.defaultManager removeItemAtURL:CTSessionURL() error:nil];
+                [NSFileManager.defaultManager removeItemAtURL:CTBackupURL() error:nil];
+            });
+        }
+    }
+    if ([sender.identifier isEqual:@"StatusBar"])
+        for (CTTextDocument *doc in NSDocumentController.sharedDocumentController.documents) [doc.editor updateStatusBar];
     if ([sender.identifier isEqual:@"AutomaticName"])
         for (CTTextDocument *doc in NSDocumentController.sharedDocumentController.documents) [doc updateAutomaticName];
 }
 - (IBAction)showSettings:(id)sender {
     if (!self.settingsWindow) {
-        NSWindow *window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,560,540)
+        NSWindow *window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,560,726)
             styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable backing:NSBackingStoreBuffered defer:NO];
         self.settingsWindow = window;
         window.releasedWhenClosed = NO;
@@ -1335,9 +2148,11 @@ static char CTIconContext;
             [root addSubview:field];
             return field;
         };
-        label(CTLocalized(@"General"), 502, YES);
-        label(CTLocalized(@"Language"), 463, NO);
-        self.languageControl=[[NSPopUpButton alloc] initWithFrame:NSMakeRect(235,457,295,30) pullsDown:NO];
+        label(CTLocalized(@"General"), 688, YES);
+        NSButton *integration=[NSButton buttonWithTitle:CTLocalized(@"System Integration") target:self action:@selector(integrationSettings:)];
+        integration.frame=NSMakeRect(257,681,269,32); [root addSubview:integration];
+        label(CTLocalized(@"Language"), 611, NO);
+        self.languageControl=[[NSPopUpButton alloc] initWithFrame:NSMakeRect(235,605,295,30) pullsDown:NO];
         self.languageControl.accessibilityLabel=CTLocalized(@"Language");
         [self.languageControl addItemWithTitle:CTLocalized(@"System Default")];
         [self.languageControl.menu addItem:NSMenuItem.separatorItem];
@@ -1350,27 +2165,42 @@ static char CTIconContext;
         self.languageControl.target=self;
         self.languageControl.action=@selector(changeLanguage:);
         [root addSubview:self.languageControl];
-        NSTextField *hint=label(CTLocalized(@"Language changes take effect after relaunch."),433,NO);
-        hint.frame=NSMakeRect(38,433,490,20);
+        NSTextField *hint=label(CTLocalized(@"Language changes take effect after relaunch."),581,NO);
+        hint.frame=NSMakeRect(38,581,490,20);
         hint.font=[NSFont systemFontOfSize:12];
         hint.textColor=NSColor.secondaryLabelColor;
         void (^option)(NSString *,NSString *,CGFloat)=^(NSString *title, NSString *key, CGFloat y) {
             NSTextField *caption=label(title,y,NO);
-            caption.frame=NSMakeRect(38,y,428,20);
+            CGFloat indent=[key isEqual:@"RestoreDrafts"]?24:0;
+            caption.frame=NSMakeRect(38+indent,y,428-indent,20);
             NSSwitch *control=[[NSSwitch alloc] initWithFrame:NSMakeRect(479,y-3,40,26)];
             control.identifier=key;
+            if ([key isEqual:CTTabDragSpaceKey]) {
+                self.tabSpaceControl = control;
+                control.enabled = ![NSUserDefaults.standardUserDefaults boolForKey:CTClassicTabsKey];
+            }
             control.accessibilityLabel=title;
             control.state=[NSUserDefaults.standardUserDefaults boolForKey:key];
             control.target=self;
             control.action=@selector(toggleGeneral:);
             [root addSubview:control];
         };
-        option(CTLocalized(@"Restore cursor and scroll position"),@"RememberPosition",390);
-        option(CTLocalized(@"Use the first line as the tab name"),@"AutomaticName",350);
+        option(CTLocalized(@"Reload externally changed files when unedited"),@"ReloadExternal",650);
+        option(CTLocalized(@"Show status bar"),@"StatusBar",546);
+        option(CTLocalized(@"Restore previous session"),@"RestoreSession",518);
+        option(CTLocalized(@"Include unsaved documents"),@"RestoreDrafts",490);
+        [self updateDraftSwitch];
+        option(CTLocalized(@"Restore cursor and scroll position"),@"RememberPosition",462);
+        option(CTLocalized(@"Use the first line as the tab name"),@"AutomaticName",434);
+        option(CTLocalized(@"Classic TextEdit layout"),CTClassicTabsKey,406);
+        option(CTLocalized(@"Leave space to the right of the + button"),CTTabDragSpaceKey,378);
+        option(CTLocalized(@"Preview replacements"),@"PreviewAll",350);
         NSBox *generalDivider=[[NSBox alloc] initWithFrame:NSMakeRect(24,329,512,1)];
         generalDivider.boxType=NSBoxSeparator;
         [root addSubview:generalDivider];
         label(CTLocalized(@"Editor"), 299, YES);
+        NSButton *layout=[NSButton buttonWithTitle:CTLocalized(@"Text Layout…") target:self action:@selector(displayOptions:)];
+        layout.frame=NSMakeRect(336,292,190,30); [root addSubview:layout];
         label(CTLocalized(@"Appearance"), 259, NO);
         label(CTLocalized(@"Tab width"), 213, NO);
         label(CTLocalized(@"Wrap lines"), 165, NO);
@@ -1447,6 +2277,11 @@ static char CTIconContext;
     for (CTTextDocument *doc in NSDocumentController.sharedDocumentController.documents) [doc.editor updateNumbers];
 }
 - (BOOL)validateMenuItem:(NSMenuItem *)item {
+    if (item.action==@selector(toggleDisplay:)) {
+        item.state=[NSUserDefaults.standardUserDefaults boolForKey:item.representedObject];
+        return YES;
+    }
+    if (item.action==@selector(reopenTab:)) return CTClosedTabs.count>0;
     if (item.action==@selector(toggleFollow:)) {
         item.state=![NSUserDefaults.standardUserDefaults boolForKey:@"DisableHorizontalFollow"];
         return [NSUserDefaults.standardUserDefaults boolForKey:CTDisableLineWrapKey];
@@ -1478,8 +2313,10 @@ int ct_app_run(void) {
     // NSApplication's delegate reference is weak. Keep it alive while the
     // startup pool drains and throughout the event loop.
     __attribute__((objc_precise_lifetime)) CTApplicationDelegate *delegate;
+    __attribute__((objc_precise_lifetime)) CTFileController *controller;
     @autoreleasepool {
-        application = NSApplication.sharedApplication;
+        controller = [CTFileController new];
+        application = CTApplication.sharedApplication;
         if (application.activationPolicy != NSApplicationActivationPolicyRegular)
             [application setActivationPolicy:NSApplicationActivationPolicyRegular];
         delegate = [[CTApplicationDelegate alloc] init];
@@ -1488,7 +2325,8 @@ int ct_app_run(void) {
         for (NSUInteger index = 1; index < args.count; index++) {
             NSString *argument = args[index];
             if ([argument hasPrefix:@"-"]) continue;
-            if ([[NSFileManager defaultManager] fileExistsAtPath:argument]) [paths addObject:argument];
+            if ([[NSFileManager defaultManager] fileExistsAtPath:argument])
+                [paths addObject:[NSURL fileURLWithPath:argument].path];
         }
         delegate.launchPaths = paths;
         application.delegate = delegate;

@@ -70,7 +70,7 @@ def task_counters(pid):
         return None
 
 
-def run(executable, files, idle, settle, menu_before=False, no_ax_before=False, launch_args=()):
+def run(executable, files, idle, settle, menu_before=False, no_ax_before=False, launch_args=(), profile=None):
     start = time.monotonic()
     def matching_pids():
         output = command('/bin/ps', '-A', '-o', 'pid=,comm=')
@@ -79,7 +79,8 @@ def run(executable, files, idle, settle, menu_before=False, no_ax_before=False, 
 
     before = matching_pids()
     bundle = executable.parents[2]
-    launcher = subprocess.Popen(['/usr/bin/open', '-n', '-W', '-a', str(bundle), *map(str, files), '--args', '-ApplePersistenceIgnoreState', 'YES', *launch_args], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    environment = ['--env', f'CFFIXED_USER_HOME={profile}', '--env', f'HOME={profile}'] if profile else []
+    launcher = subprocess.Popen(['/usr/bin/open', '-n', '-W', *environment, '-a', str(bundle), *map(str, files), '--args', '-ApplePersistenceIgnoreState', 'YES', *launch_args], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     proc = None
     for _ in range(100):
         new_pids = matching_pids() - before

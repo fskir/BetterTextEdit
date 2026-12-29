@@ -28,7 +28,10 @@ int main(void) {
         NSArray *fixtures=@[@"", @"**привет** e\u0301 😀\r\n**two**\nend", @"# Heading\n\n[one][id]\n\n[id]: https://a.b\n",
             @"```rs\n*bold*\n```\n\n> x\n", @"- **one**\n  - two\n\n~~~\nopen\n",
             @"one \n---\n\n***word*** [**x**](a)\n\n## title\n", @"**unfinished\n\ninline `code`\n\n\n",
-            @"я\u2028X\n\n\tа\r\n[Э](y) ~~s~~\n", @"👩‍💻 **bold** 👩‍💻\n\n> x\n"];
+            @"я\u2028X\n\n\tа\r\n[Э](y) ~~s~~\n", @"👩‍💻 **bold** 👩‍💻\n\n> x\n",
+            @"| A | B |\n| --- | ---: |\n| tea | 3 |\n\nother\n\n| C | D |\n| --- | ---: |\n| coffee | 4 |",
+            @"preamble\r\n\r\nA | B\r\n:--- | ---:\r\nx | y\r\ncat | dog\r\n",
+            @"# Title\r\n\r\n| Русский | 日本語 |\n| --- | --- |\n| 👋 | **word** |\n\n`inline`\n"];
         NSArray *input=@[@"я",@"a",@"**",@"\n",@"```\n",@"",@"👋",@"# ",@"\r\n",@"*",@"",@"\u0301",@"\n---\n",@"[id]: z\n"];
         uint32_t seed=718;
         for (NSString *s in fixtures) @autoreleasepool {

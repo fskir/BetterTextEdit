@@ -31,6 +31,11 @@ int main(int argc, char **argv) {
         config.createsNewApplicationInstance=YES;
         config.addsToRecentItems=NO;
         config.arguments=@[@"-ApplePersistenceIgnoreState",@"YES"];
+        NSString *profile=NSProcessInfo.processInfo.environment[@"CT_PERF_PROFILE"];
+        if (profile.length) {
+            config.environment=@{@"CFFIXED_USER_HOME":profile, @"HOME":profile};
+            config.arguments=[config.arguments arrayByAddingObjectsFromArray:@[@"-RestoreSession",@"NO",@"-RestoreDrafts",@"NO"]];
+        }
         if (argc==5) config.arguments=[config.arguments arrayByAddingObjectsFromArray:@[@"-LineNumbers",@(argv[3]),@"-DisableLineWrap",@(argv[4])]];
         // Argument-domain override applies only to this test process.
         NSString *frame=NSProcessInfo.processInfo.environment[@"CT_COMPARE_FRAME"];
