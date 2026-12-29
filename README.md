@@ -138,6 +138,10 @@ By Build 49, CoolTextEdit had become BetterTextEdit 1.0.0, its first public rele
 
 [Browse the full build history →](CHANGELOG.md)
 
+## Support development
+
+If BetterTextEdit helps you write, you can [leave a one-time tip on Lava.top](https://fskir.github.io/BetterTextEdit/#support).
+
 ## License and acknowledgements
 
 Created by Kirill Grablin with assistance from ChatGPT and Codex.

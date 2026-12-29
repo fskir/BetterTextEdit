@@ -185,6 +185,11 @@ h1,h2,h3,.row p,summary,.tabs button,.links a{overflow-wrap:anywhere}
 @media(max-width:700px){#lang{max-width:93px;font-size:13px}h1:lang(de),h1:lang(fr),h1:lang(it),h1:lang(pt){font-size:9vw}.actions a{max-width:100%}}
 @media(max-width:400px){#lang{max-width:80px}.controls button{min-width:38px}.brand{font-size:16px}}
 
+#support{text-align:center;margin-bottom:48px}
+#support h2{font-size:clamp(22px,3vw,30px);margin:0 0 20px;text-wrap:balance}
+#support .links{gap:10px;margin-bottom:14px}
+#support .secondary{padding:0 14px;min-height:44px;font-size:15px}
+#support .secondary:hover{border-color:var(--red);color:var(--red)}
 #locale-code{display:none}
 @media(max-width:1140px){
 .locale{position:relative}

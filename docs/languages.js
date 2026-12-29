@@ -1,6 +1,17 @@
 // English keys match the default page and demo. Russian is inline.
 const siteLocales = ["es","fr","de","it","pt-BR","zh-Hans","ja","ko"];
 const siteTranslations = {
+  "Support development on Lava.top": [
+    "Apoya el desarrollo en Lava.top",
+    "Soutenir le développement sur Lava.top",
+    "Entwicklung auf Lava.top unterstützen",
+    "Sostieni lo sviluppo su Lava.top",
+    "Apoie o desenvolvimento no Lava.top",
+    "在 Lava.top 上支持开发",
+    "Lava.top で開発を支援する",
+    "Lava.top에서 개발 후원하기"
+  ],
+  "Creator profile ↗": ["Perfil del autor ↗", "Profil de l’auteur ↗", "Profil des Entwicklers ↗", "Profilo dell’autore ↗", "Perfil do autor ↗", "作者主页 ↗", "作者のプロフィール ↗", "개발자 프로필 ↗"],
   "Features": ["Funciones", "Fonctions", "Funktionen", "Funzioni", "Recursos", "功能", "機能", "기능"],
   "Memory test": ["Memoria", "Mémoire", "Speicher", "Memoria", "Memória", "内存测试", "メモリ", "메모리"],
   "FAQ": ["Preguntas", "FAQ", "FAQ", "FAQ", "Dúvidas", "常见问题", "よくある質問", "자주 묻는 질문"],
