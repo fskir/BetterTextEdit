@@ -1,6 +1,7 @@
 // English keys match the default page and demo. Russian is inline.
 const siteLocales = ["es","fr","de","it","pt-BR","zh-Hans","ja","ko"];
 const siteTranslations = {
+  "Apple Support ↗": ["Soporte de Apple ↗", "Assistance Apple ↗", "Apple Support ↗", "Supporto Apple ↗", "Suporte da Apple ↗", "Apple 支持 ↗", "Apple サポート ↗", "Apple 지원 ↗"],
   "Build from source ↗": ["Compilar desde el código fuente ↗", "Compiler depuis les sources ↗", "Aus Quellcode bauen ↗", "Compila dai sorgenti ↗", "Compilar do código-fonte ↗", "从源码构建 ↗", "ソースからビルド ↗", "소스에서 빌드 ↗"],
   "Security and blocked installations": ["Seguridad y bloqueos de instalación", "Sécurité et installation bloquée", "Sicherheit und blockierte Installation", "Sicurezza e installazione bloccata", "Segurança e instalação bloqueada", "安全与安装受阻", "セキュリティとインストールのブロック", "보안 및 설치 차단"],
   "Is it safe to open?": ["¿Es seguro abrir la app?", "Puis-je ouvrir l’app sans risque ?", "Ist das Öffnen sicher?", "È sicuro aprire l’app?", "É seguro abrir o app?", "打开应用安全吗？", "開いても安全ですか？", "열어도 안전한가요?"],
