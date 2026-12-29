@@ -17,9 +17,9 @@
 <meta property="og:image:height" content="630">
 <link rel="icon" href="images/icon.png">
 <link rel="preload" href="fonts/golos.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=200102">
-<script defer src="languages.js?v=200102"></script>
-<script defer src="site.js?v=200100"></script>
+<link rel="stylesheet" href="style.css?v=c42a0acd8f">
+<script defer src="languages.js?v=274a467ebf"></script>
+<script defer src="site.js?v=f82c2a617f"></script>
 <script defer src="editor.js?v=200100"></script>
 </head>
 <body id="top">
@@ -176,7 +176,7 @@
 <a class="secondary" href="https://github.com/fskir/BetterTextEdit#build-locally" data-ru="Собрать из исходников ↗">Build from source ↗</a>
 </div>
 <p class="notice" data-ru="Приложение не прошло нотарификацию Apple. macOS может заблокировать запуск.">Apple hasn’t notarized this app. macOS may block it.</p>
-<details><summary data-ru="Установка, безопасность и Homebrew">Installation, security and Homebrew</summary>
+<details><summary data-ru="Безопасность и блокировка установки">Security and blocked installations</summary>
 <p data-ru="Для Mac с чипом Apple и macOS 26 или новее. Открой DMG и перетащи BetterTextEdit в «Программы».">For Apple silicon Macs running macOS 26 or later. Open the DMG and drag BetterTextEdit to Applications.</p>
 <h3 data-ru="Безопасно ли открывать приложение?">Is it safe to open?</h3>
 <p data-ru="Локальная подпись не подтверждает личность разработчика. Сравни SHA-256 скачанного файла со значением в SHA256SUMS на GitHub. Совпадение подтверждает, что файл тот же, что в релизе, но не гарантирует его безопасность.">The ad hoc signature doesn’t verify the developer’s identity. Compare the file’s SHA-256 with SHA256SUMS on GitHub. A match confirms the file is identical to the release, but can’t guarantee it’s safe.</p>
@@ -185,7 +185,8 @@
 <p data-ru="Если macOS сообщает об угрозе или повреждении файла либо контрольная сумма не совпадает, не открывай приложение. Продолжай только если доверяешь источнику и macOS не может проверить разработчика.">Stop if macOS reports malware or damage, or if the checksum differs. Only continue if you trust the source and macOS can’t verify the developer.</p>
 <p data-ru="Попробуй запустить BetterTextEdit. Открой «Системные настройки» → «Конфиденциальность и безопасность». Прокрути до раздела «Безопасность», нажми «Всё равно открыть» рядом с BetterTextEdit и подтверди запуск кнопкой «Открыть».">Try opening BetterTextEdit once. Go to System Settings → Privacy & Security, scroll to Security, click Open Anyway next to BetterTextEdit and confirm with Open.</p>
 <a href="https://support.apple.com/102445">Apple Support ↗</a>
-<h3>Homebrew</h3>
+</details>
+<details><summary>Homebrew</summary>
 <p data-ru="Добавь репозиторий и собери приложение локально.">Add the project tap and build locally.</p>
 <pre>brew tap fskir/bettertextedit https://github.com/fskir/BetterTextEdit.git
 brew install --formula fskir/bettertextedit/bettertextedit
