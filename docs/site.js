@@ -5,8 +5,8 @@ const buttons = [...document.querySelectorAll('[data-view]')];
 const slides = [...document.querySelectorAll('.stage a')];
 const notes = [
   ['⌘⇧M switches views in the editor. Click the screenshot to enlarge.', '⌘⇧M переключает режим в редакторе. Нажми на снимок, чтобы увеличить.'],
-  ['The same file with line numbers and Markdown syntax.', 'Тот же файл с номерами строк и разметкой Markdown.'],
-  ['Choose a language, theme and tab width in Settings.', 'Выбирай язык, тему и ширину табуляции в настройках.']
+  ['The same file as plain Markdown source.', 'Тот же файл в виде исходника Markdown.'],
+  ['Choose the compact title bar or a separate row for tabs in Settings.', 'В настройках можно выбрать вкладки в заголовке окна или отдельную строку.']
 ];
 let slide = 0;
 function show(i) {
@@ -54,3 +54,38 @@ function updateFAQ() {
 }
 document.addEventListener('languagechange', updateFAQ);
 updateFAQ();
+
+document.querySelector('.tabs').hidden = false;
+const menu = document.getElementById('menu');
+const toggleMenu = document.getElementById('toggle');
+toggleMenu.hidden = lang.hidden = theme.hidden = false;
+function openMenu(open) {
+  toggleMenu.setAttribute('aria-expanded', String(open));
+  menu.classList.toggle('open', open);
+}
+toggleMenu.onclick = () => openMenu(!menu.classList.contains('open'));
+document.addEventListener('click', event => {
+  if (!toggleMenu.contains(event.target)) openMenu(false);
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menu.classList.contains('open')) {
+    openMenu(false);
+    toggleMenu.focus();
+  }
+});
+
+const share = document.querySelector('.share');
+const address = share.querySelector('input');
+const feedback = share.querySelector('[role=status]');
+share.hidden = false;
+address.value = document.querySelector('link[rel=canonical]').href;
+share.querySelector('button').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(address.value);
+    feedback.textContent = root.lang === 'ru' ? 'Ссылка скопирована' : 'Link copied';
+  } catch {
+    address.hidden = false;
+    address.select();
+  }
+};
+document.addEventListener('languagechange', () => { feedback.textContent = ''; });

@@ -9,30 +9,36 @@
   const examples = {
     list: () => t('Camera\nRain jacket\nSpare    battery\nCamera\nTrain tickets\nRain jacket',
                   'Фотоаппарат\nДождевик\nЗапасной    аккумулятор\nФотоаппарат\nБилеты на поезд\nДождевик'),
-    note: () => t('# A weekend away\n\n**Saturday** — take the early train.\n\n- Walk to the lighthouse\n- Save photos to `coast`',
-                  '# Поездка на выходные\n\n**В субботу** — на утреннюю электричку.\n\n- Дойти до маяка\n- Сохранить фото в `coast`'),
+    note: () => t('# Weekend at Lake Tahoe\n\n**Saturday, 7:30 am** — Meet at the trailhead.\n\n- Pack coffee and a map\n- Hike to Eagle Falls\n- Watch the sunset at the lake',
+                  '# Выходные на озере Тахо\n\n**Суббота, 7:30** — встречаемся у начала тропы.\n\n- Взять кофе и карту\n- Дойти до водопада\n- Встретить закат у озера'),
     own: () => ''
   };
   const docs = {};
-  let file = 'list';
+  let file = 'note';
   const active = () => docs[file];
   function update() {
     const {value, history, preview} = active();
     const lines = value ? value.split('\n').length : 0;
     $('count').textContent = t('Lines', 'Строк') + ' · ' + lines;
+    $('undo').hidden = preview;
     $('undo').disabled = !history.length;
     $('copy').disabled = $('save').disabled = !value;
     $('preview').hidden = !preview;
     draft.hidden = preview;
-    $('format').textContent = preview ? t('Edit source', 'Править исходник') : t('Preview Markdown','Показать Markdown');
+    $('format').textContent = preview ? t('Edit source', 'Исходник') : t('Preview','Просмотр');
     for (const id of actions) {
       $(id).hidden = id === 'format' ? file === 'list' : file === 'note' || preview;
       $(id).disabled = !value;
     }
   }
+  function noteHint() {
+    return active().preview
+      ? t('Choose Edit source to see how this note looks in plain text.', 'Нажми «Исходник», чтобы увидеть эту заметку в виде простого текста.')
+      : t('Change the title after #, then choose Preview.', 'Измени заголовок после # и нажми «Просмотр».');
+  }
   function select(key) {
     file = key;
-    docs[key] ??= {value:examples[key](), history:[], preview:false};
+    docs[key] ??= {value:examples[key](), history:[], preview:key === 'note'};
     files.forEach(el => el.setAttribute('aria-pressed', String(el.dataset.file === key)));
     draft.value = active().value;
     draft.placeholder = t('Type or paste your text here…', 'Напиши или вставь текст…');
@@ -41,7 +47,7 @@
     $('guide').textContent = active().dirty
       ? t('Keep editing or save your file.', 'Продолжай править или сохрани файл.')
       : key === 'note'
-      ? t('Edit the plan, then preview the headings and list.', 'Измени планы и посмотри, как выглядят заголовок и список.')
+      ? noteHint()
       : key === 'own' ? t('Paste a list or note. Save the result as a file.', 'Вставь список или заметку. Результат можно сохранить в файл.')
       : t('Packed anything twice? Remove repeated lines in one click.', 'Кажется, кое-что взяли дважды. Убери повторяющиеся строки в один клик.');
   }
@@ -101,7 +107,7 @@
     if (changed) {
       const link = document.createElement('a');
       link.href = '#install';
-      link.textContent = t('Get these tools on Mac ↓', 'Хочу так же на Mac ↓');
+      link.textContent = t('Download for Mac ↓', 'Скачать для Mac ↓');
       $('guide').append('  ', link);
     }
   }
@@ -131,7 +137,8 @@
     active().preview = !active().preview;
     if (active().preview) render();
     update();
-    $('guide').textContent = t('This demo previews headings, lists, emphasis and inline code.', 'В демо видны заголовки, списки, выделение и встроенный код.');
+    $('guide').textContent = file === 'note' ? noteHint()
+      : t('Switch between plain text and Markdown preview.', 'Переключайся между текстом и просмотром Markdown.');
   };
   $('copy').onclick = async () => {
     try {
@@ -147,10 +154,17 @@
   $('save').onclick = () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([active().value],{type:'text/plain;charset=utf-8'}));
-    a.download = file === 'list' ? 'trip.txt' : file === 'note' || active().preview ? 'note.md' : 'draft.txt';
+    a.download = file === 'list' ? 'packing.txt' : file === 'note' || active().preview ? 'note.md' : 'draft.txt';
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href),30000);
   };
   select(file);
+  const demoLink = document.querySelector('.secondary');
+  demoLink.hidden = false;
+  demoLink.onclick = () => {
+    select('note');
+    if (active().preview) $('format').click();
+    draft.focus({preventScroll:true});
+  };
   document.querySelector('.trial').hidden = false;
 })();
