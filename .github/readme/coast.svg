@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 292" width="1200" height="292" role="img" aria-labelledby="title">
+  <title id="title">BetterTextEdit — A native plain-text and Markdown editor for Mac</title>
+  <style>
+    svg { color: #102f4b }
+    .sky { stop-color: #99d8fa }
+    .horizon { stop-color: #ffebcb }
+    .far { fill: #80b6c7 }
+    .sea { stop-color: #4caabd }
+    .deep { stop-color: #17618a }
+    .stars { opacity: 0 }
+    @media (prefers-color-scheme: dark) {
+      svg { color: #f1f8ff }
+      .sky { stop-color: #0c183a }
+      .horizon { stop-color: #506095 }
+      .far { fill: #324675 }
+      .sea { stop-color: #304c7c }
+      .deep { stop-color: #0b1c39 }
+      .stars { opacity: .85 }
+    }
+  </style>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop class="sky"/><stop offset="1" class="horizon"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop class="sea"/><stop offset="1" class="deep"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="1200" height="292" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <path fill="url(#sky)" d="M0 0h1200v220H0z"/>
+    <path class="stars" stroke="#fff" stroke-width="3" stroke-linecap="round" d="M79 37h0m276 10h0m219-19h0m120 56h0m96-53h0m156 29h0m190-28h0m-35 96h0"/>
+    <circle cx="862" cy="157" r="49" fill="#fff6d3"/>
+    <path fill="#fff6d3" opacity=".18" d="M1040 74 682 50l358 39z"/>
+    <path fill="none" stroke="#234966" stroke-width="4" stroke-linecap="round" d="M729 121q10-3 17 5 4-11 17-13m-59 28q7-2 12 4 3-7 10-8"/>
+    <path class="far" d="M0 183l74 14 64-3 107 14 103 4 134-9 89 4 78-12 36 2 65-14 89 25 116-20 245-37v76H0z"/>
+    <path fill="url(#water)" d="M0 214h1200v78H0z"/>
+    <path stroke="#ffedbc" stroke-linecap="round" stroke-width="4" opacity=".85" d="M816 218h91m-77 8h56m-24 9h37m-85 9h66m-38 11h24m-4 13h22m-64 12h35"/>
+    <path stroke="#b1e9ef" opacity=".52" stroke-width="3" d="M0 235h154m-53 15h155m36-26h80m73 24h111m-53 19h89m70-32h69m-6 28h49m-577 16h101"/>
+    <path fill="#193c56" d="M1020 190l13-100h20l13 100z"/>
+    <path fill="#fff4dc" d="M1025 187l11-94h13l6 94z"/>
+    <path fill="#e45037" d="M1031 125h21l2 19h-25z"/>
+    <path fill="#162c45" d="M1024 87h38v7h-38zm4-21h30v21h-30zm-4 0 19-16 19 16zm17 94h7v19h-7z"/>
+    <path fill="#ffda76" d="M1032 70h9v13h-9zm13 0h9v13h-9z"/>
+    <path fill="#fff1cf" d="M1063 155h43v32h-43z"/>
+    <path fill="#b54336" d="M1059 156l12-16h27l12 16z"/>
+    <path fill="#1b4960" d="M1200 139l-52 23-48 5-41 13-39-4-57 26-9 19-40 11h286z"/>
+    <path fill="#102a43" d="M1200 168l-103 17-34 19-41 6-29 26-44 15-19 21-66 20h336z"/>
+    <g fill="currentColor" font-family="system-ui, sans-serif">
+      <text x="54" y="116" font-size="82" letter-spacing="-4" font-weight="750">BetterTextEdit</text>
+      <text x="58" y="164" font-size="38" font-weight="500">Plain text &amp; Markdown for Mac</text>
+    </g>
+  </g>
+</svg>
