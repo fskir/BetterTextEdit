@@ -219,9 +219,6 @@ h1,h2,h3,.row p,summary,.tabs button,.links a{overflow-wrap:anywhere}
 
 #support{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 24px;width:fit-content;max-width:calc(min(91vw,990px) - 48px);margin:-12px auto 48px;padding:24px 22px 12px 26px;background:var(--red);color:var(--bg);border-radius:0 0 22px 22px;text-align:center}
 #support h2{font-size:19px;letter-spacing:-.025em;line-height:1.25;margin:0}
-#support h2 a{display:flex;align-items:center;justify-content:center;min-height:44px;gap:8px;color:inherit}
-#support h2 a::after{content:"↗";font-size:16px}
-#support h2 a:hover{text-decoration:underline;text-underline-offset:4px}
 #support .links{gap:6px;margin:0}
 #support .secondary{padding:0 13px;min-height:44px;font-size:15px;color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 50%,transparent);border-radius:12px}
 #support .secondary:hover,#support .secondary:focus-visible{background:var(--bg);color:var(--red)}
