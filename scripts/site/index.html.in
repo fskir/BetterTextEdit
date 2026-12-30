@@ -109,8 +109,8 @@
 <section class="memory" id="memory">
 <div class="story">
 <span class="eyebrow" data-ru="С чего начался BetterTextEdit">Why I built BetterTextEdit</span>
-<h2 data-ru="3,16 ГиБ. У блокнота?">3.16 GiB. For a text editor?</h2>
-<p data-ru="Однажды я увидел эту цифру у TextEdit в «Мониторинге системы». Редактор работал восемь дней, в окне было 25 вкладок. А 24 сохранённых файла вместе весили меньше 200 КиБ.">I saw that number next to TextEdit in Activity Monitor. The app had been running for eight days and had 25 tabs open. The 24 saved files together came to less than 200 KiB.</p>
+<h2 data-ru="8,78 ГиБ. У блокнота?">8.78 GiB. For a text editor?</h2>
+<p data-ru="Такой пик потребления памяти я увидел в диагностике TextEdit. За восемь дней работы у меня набралось 25 вкладок. А 24 сохранённых файла вместе весили меньше 200 КиБ.">That was the peak memory footprint I found in the TextEdit diagnostics. The app had been running for eight days with 25 tabs open. The 24 saved files together came to less than 200 KiB.</p>
 <p data-ru="Мне хотелось держать под рукой сколько угодно заметок и не думать, какие пора закрыть. С этого начался BetterTextEdit.">I wanted to keep my notes handy without deciding which tabs to close. That’s how BetterTextEdit started.</p>
 <details><summary data-ru="Что показала диагностика?">What did the investigation show?</summary>
 <p data-ru="В одной длительной сессии TextEdit 1.21 фактическое потребление памяти (Physical Footprint) по данным macOS достигало 8,78 ГиБ. В него входят и вытесненные страницы. Это не значит, что всё это время столько оперативной памяти было занято.">In that long-running TextEdit 1.21 session, macOS reported a peak physical footprint of 8.78 GiB. This accounting includes paged-out memory. It does not mean that much RAM stayed in use.</p>

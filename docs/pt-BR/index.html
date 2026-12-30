@@ -33,7 +33,7 @@
 <link rel="preload" href="../fonts/golos.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../style.css?v=23e0b41722">
 <link rel="preload" as="image" href="../images/lake.webp" media="(scripting: enabled)">
-<script defer src="../languages.js?v=6fc286751a"></script>
+<script defer src="../languages.js?v=12e25d0e2f"></script>
 <script defer src="../site.js?v=b7227e89a9"></script>
 <script defer src="../editor.js?v=0d344706a7"></script>
 </head>
@@ -134,8 +134,8 @@
 <section class="memory" id="memory">
 <div class="story">
 <span class="eyebrow" data-ru="С чего начался BetterTextEdit" data-en="Why I built BetterTextEdit">Por que criei o BetterTextEdit</span>
-<h2 data-ru="3,16 ГиБ. У блокнота?" data-en="3.16 GiB. For a text editor?">3,16 GiB para editar texto?</h2>
-<p data-ru="Однажды я увидел эту цифру у TextEdit в «Мониторинге системы». Редактор работал восемь дней, в окне было 25 вкладок. А 24 сохранённых файла вместе весили меньше 200 КиБ." data-en="I saw that number next to TextEdit in Activity Monitor. The app had been running for eight days and had 25 tabs open. The 24 saved files together came to less than 200 KiB.">Após oito dias com 25 abas, vi esse valor para o TextEdit no Monitor de Atividade. Os 24 arquivos salvos somavam menos de 200 KiB.</p>
+<h2 data-ru="8,78 ГиБ. У блокнота?" data-en="8.78 GiB. For a text editor?">8,78 GiB para editar texto?</h2>
+<p data-ru="Такой пик потребления памяти я увидел в диагностике TextEdit. За восемь дней работы у меня набралось 25 вкладок. А 24 сохранённых файла вместе весили меньше 200 КиБ." data-en="That was the peak memory footprint I found in the TextEdit diagnostics. The app had been running for eight days with 25 tabs open. The 24 saved files together came to less than 200 KiB.">Encontrei esse pico de uso de memória nos dados de diagnóstico do TextEdit. Depois de oito dias, eu tinha 25 abas abertas. Os 24 arquivos salvos somavam menos de 200 KiB.</p>
 <p data-ru="Мне хотелось держать под рукой сколько угодно заметок и не думать, какие пора закрыть. С этого начался BetterTextEdit." data-en="I wanted to keep my notes handy without deciding which tabs to close. That’s how BetterTextEdit started.">Queria manter as notas à mão sem fechar abas. Assim nasceu o BetterTextEdit.</p>
 <details><summary data-ru="Что показала диагностика?" data-en="What did the investigation show?">O que descobri?</summary>
 <p data-ru="В одной длительной сессии TextEdit 1.21 фактическое потребление памяти (Physical Footprint) по данным macOS достигало 8,78 ГиБ. В него входят и вытесненные страницы. Это не значит, что всё это время столько оперативной памяти было занято." data-en="In that long-running TextEdit 1.21 session, macOS reported a peak physical footprint of 8.78 GiB. This accounting includes paged-out memory. It does not mean that much RAM stayed in use.">O pico de memória física contabilizada do TextEdit 1.21 foi 8,78 GiB incluindo páginas transferidas para disco, sem equivaler à RAM residente.</p>
