@@ -98,7 +98,7 @@ h3{font-size:22px;letter-spacing:-.04em;line-height:1.22;font-weight:600}
 .stage a{width:100%;cursor:zoom-in}
 .stage a:last-child{width:min(72%,390px)}
 .build-note{font-size:14px}
-.stage img{display:block;width:100%;border-radius:16px;box-shadow:0 15px 40px #0002;border:1px solid var(--line)}
+.stage img{display:block;width:100%;height:auto;border-radius:16px;box-shadow:0 15px 40px #0002;border:1px solid var(--line)}
 .demo p:last-child{margin-top:30px;font-size:15px}
 .life{margin-bottom:48px}
 .pitch{width:var(--width);margin:0 auto 100px;padding:32px 4%;display:flex;align-items:center;justify-content:space-between;gap:26px;background:var(--soft);border-radius:24px}
@@ -252,3 +252,5 @@ html:lang(ru) .other-locales,html:not(:lang(ru)) .ru-only{display:none}
 .site-notes{width:var(--width);margin:0 auto 24px;color:var(--dim);font-size:13px;line-height:1.55;scroll-margin-top:24px}
 .site-notes a{text-decoration:underline;text-underline-offset:3px}
 footer .owner{flex-basis:100%;font-size:13px}
+
+.languages{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 20px;width:var(--width);margin:0 auto 32px;font-size:15px}

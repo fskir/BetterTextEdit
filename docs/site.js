@@ -20,45 +20,87 @@ function show(i) {
 buttons.forEach((b,i) => b.onclick = () => show(i));
 const texts = [...document.querySelectorAll('[data-ru],[data-label],[data-alt]')].map(el => {
   const prop = el.dataset.label ? 'ariaLabel' : el.dataset.alt ? 'alt' : 'textContent';
-  return {el,prop,en:el[prop],ru:el.dataset.ru || el.dataset.label || el.dataset.alt};
+  return {el,prop,en:el.dataset.en ?? el[prop],ru:el.dataset.ru || el.dataset.label || el.dataset.alt};
 });
 function localText(en, ru) {
   if (root.lang === 'ru') return ru;
   return siteTranslations[en]?.[siteLocales.indexOf(root.lang)] ?? en;
 }
+// Use the script URL as a stable base even after switching between directory depths.
+const siteBase = new URL('.', document.currentScript.src);
+const canonical = document.querySelector('link[rel=canonical]');
+const urls = new Map([...document.querySelectorAll('link[hreflang]')]
+  .filter(link => link.hreflang !== 'x-default').map(link => [link.hreflang, link.href]));
+const paths = new Map([...urls.keys()].map(code =>
+  [code, new URL(code === 'en' ? './' : code + '/', siteBase).pathname]));
+const software = document.getElementById('software');
+const questions = document.getElementById('questions');
+const appData = JSON.parse(software.textContent);
+const faqData = JSON.parse(questions.textContent);
+
+function updateMetadata(code) {
+  const page = pageInfo[code];
+  const url = urls.get(code);
+  document.title = page.title;
+  document.querySelector('meta[name=description]').content = page.description;
+  canonical.href = url;
+  for (const [key, value] of Object.entries({
+    title: page.title, description: page.description, locale: page.locale, 'image:alt': page.alt, url
+  })) document.querySelector('meta[property="og:' + key + '"]').content = value;
+  appData.description = page.description;
+  appData.offers.url = url + '#install';
+  software.textContent = JSON.stringify(appData);
+  document.querySelectorAll('.faq details').forEach((item, i) => {
+    const entry = faqData.mainEntity[i];
+    entry.name = item.querySelector('summary').textContent;
+    entry.acceptedAnswer.text = item.querySelector('p').textContent;
+  });
+  questions.textContent = JSON.stringify(faqData);
+}
+
 function translate(code) {
   root.lang = lang.value = code;
   slides.forEach((link, index) => {
-    const url = 'images/2.0/' + code + '/' + buttons[index].dataset.view + '.png';
+    const url = new URL('images/2.0/' + code + '/' + buttons[index].dataset.view + '.png', siteBase);
     link.href = url;
     link.querySelector('img').src = url;
   });
-  document.getElementById('locale-code').textContent = code.split('-')[0].toUpperCase() + ' ▾';
   texts.forEach(t => t.el[t.prop] = localText(t.en,t.ru));
-  document.title = 'BetterTextEdit 2.0.0 — ' + document.querySelector('h1').textContent.trim();
-  document.querySelector('meta[name=description]').content = document.querySelector('.hero p').textContent;
+  updateMetadata(code);
   show(slide);
   document.dispatchEvent(new Event('languagechange'));
+  updateLocaleCode();
 }
-function preferredLanguage() {
-  const codes = ['en','ru',...siteLocales];
-  try {
-    const saved = localStorage.getItem('bte.lang');
-    if (codes.includes(saved)) return saved;
-  } catch {}
-  for (const language of navigator.languages) {
-    const base = language.split('-')[0];
-    if (base==='zh') return 'zh-Hans';
-    if (base==='pt') return 'pt-BR';
-    if (codes.includes(base)) return base;
+function updateLocaleCode() {
+  document.getElementById('locale-code').textContent = root.lang.split('-')[0].toUpperCase() + ' ▾';
+}
+
+// Resolve relative assets once, before the first change of directory depth.
+const shared = document.querySelectorAll('a[download], link[rel=icon], link[rel=stylesheet], link[rel=preload], .brand img, script[src]');
+function pinResources() {
+  for (const el of shared) {
+    const attr = el.hasAttribute('src') ? 'src' : 'href';
+    if (el.getAttribute(attr) !== el[attr]) el.setAttribute(attr, el[attr]);
   }
-  return 'en';
 }
-translate(preferredLanguage());
+lang.value = root.lang;
+updateLocaleCode();
+show(slide);
 lang.onchange = () => {
-  translate(lang.value);
-  try { localStorage.setItem('bte.lang',lang.value); } catch {}
+  const code = lang.value;
+  if (code === root.lang) return;
+  if (location.protocol !== 'file:') {
+    pinResources();
+    history.pushState(null, '', paths.get(code) + location.search + location.hash);
+  }
+  translate(code);
 };
+window.addEventListener('popstate', () => {
+  const path = location.pathname.replace(/index\.html$/, '');
+  for (const [code, route] of paths) {
+    if (path === route && code !== root.lang) translate(code);
+  }
+});
 root.classList.toggle('dark',matchMedia('(prefers-color-scheme: dark)').matches);
 theme.onclick = () => {
   const toggle = () => {root.classList.toggle('dark')};
@@ -66,22 +108,6 @@ theme.onclick = () => {
     document.startViewTransition(toggle);
   else toggle();
 };
-
-// Keep structured answers in sync with the visible FAQ in every language.
-const faqData = document.createElement('script');
-faqData.type = 'application/ld+json';
-document.head.append(faqData);
-function updateFAQ() {
-  faqData.textContent = JSON.stringify({
-    '@context': 'https://schema.org', '@type': 'FAQPage',
-    mainEntity: [...document.querySelectorAll('.faq details')].map(item => ({
-      '@type': 'Question', name: item.querySelector('summary').textContent,
-      acceptedAnswer: {'@type': 'Answer', text: item.querySelector('p').textContent}
-    }))
-  });
-}
-document.addEventListener('languagechange', updateFAQ);
-updateFAQ();
 
 document.querySelector('.tabs').hidden = false;
 const menu = document.getElementById('menu');
